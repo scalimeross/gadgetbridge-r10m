@@ -1,0 +1,2427 @@
+--- a/app/src/main/AndroidManifest.xml	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/AndroidManifest.xml	2026-12-17 16:06:01.000000000 +0100
+@@ -134,6 +134,7 @@
+     <uses-permission android:name="android.permission.health.WRITE_RESPIRATORY_RATE" />
+     <uses-permission android:name="android.permission.health.WRITE_RESTING_HEART_RATE" />
+     <uses-permission android:name="android.permission.health.WRITE_BLOOD_GLUCOSE" />
++    <uses-permission android:name="android.permission.health.WRITE_BLOOD_PRESSURE" />
+     <uses-permission android:name="android.permission.health.WRITE_STEPS_CADENCE" />
+     <uses-permission android:name="android.permission.health.WRITE_CYCLING_PEDALING_CADENCE" />
+     <uses-sdk tools:overrideLibrary="androidx.health.connect.client"/>
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/AbstractGBActivity.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/AbstractGBActivity.java	2026-12-18 08:07:02.000000000 +0100
+@@ -113,6 +113,7 @@
+                 activity.setTheme(R.style.GadgetbridgeTheme);
+             }
+         }
++        nodomain.freeyourgadget.gadgetbridge.util.ThemeColorUtil.apply((android.app.Activity) activity);
+         activity.setLanguage(GBApplication.getLanguage(), false);
+     }
+ 
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/ControlCenterv2.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/ControlCenterv2.java	2026-12-18 08:07:02.000000000 +0100
+@@ -217,7 +217,7 @@
+             @ColorInt int toolbarBackground = typedValue.data;
+             toolbar.setBackgroundColor(toolbarBackground);
+         } else {
+-            toolbar.setBackgroundColor(getResources().getColor(R.color.primarydark_light));
++            toolbar.setBackgroundColor(nodomain.freeyourgadget.gadgetbridge.util.ThemeColorUtil.toolbarColor(this));
+             toolbar.setTitleTextColor(getResources().getColor(android.R.color.white));
+         }
+ 
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/DashboardFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/DashboardFragment.java	2026-12-17 11:54:36.000000000 +0100
+@@ -314,6 +314,16 @@
+                     case "bloodpressure":
+                         widget = DashboardBloodPressureWidget.newInstance(dashboardData);
+                         break;
++                    case "heartrate_latest":
++                    case "heartrate":
++                    case "heart_rate":
++                    case "hr":
++                        widget = nodomain.freeyourgadget.gadgetbridge.activities.dashboard.DashboardHeartRateWidget.newInstance(dashboardData);
++                        break;
++                    case "spo2_latest":
++                    case "spo2":
++                        widget = nodomain.freeyourgadget.gadgetbridge.activities.dashboard.DashboardSpo2Widget.newInstance(dashboardData);
++                        break;
+                     case "vo2max_running":
+                         widget = DashboardVO2MaxRunningWidget.newInstance(dashboardData);
+                         break;
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/SettingsActivity.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/SettingsActivity.java	2026-12-18 08:07:02.000000000 +0100
+@@ -441,6 +441,14 @@
+                 });
+             }
+ 
++            final Preference themeColor = findPreference("pref_key_theme_color");
++            if (themeColor != null) {
++                themeColor.setOnPreferenceChangeListener((preference, newVal) -> {
++                    sendThemeChangeIntent();
++                    return true;
++                });
++            }
++
+             if (theme != null) {
+                 theme.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                     @Override
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/AbstractCollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/AbstractCollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
+@@ -62,9 +62,52 @@
+             viewPager.setUserInputEnabled(false);
+         }
+ 
++        final String measureKey = getMeasureConfigKey();
++        if (measureKey != null && getActivity() instanceof ChartsHost) {
++            final nodomain.freeyourgadget.gadgetbridge.impl.GBDevice device = ((ChartsHost) getActivity()).getDevice();
++            if (device != null && device.getDeviceCoordinator()
++                    instanceof nodomain.freeyourgadget.gadgetbridge.devices.r20.R20Coordinator) {
++                return wrapWithMeasureButton(rootView, device, measureKey);
++            }
++        }
+         return rootView;
+     }
+ 
++    /** Config key that starts a manual measurement for this chart (R10M), or null. */
++    @Nullable
++    protected String getMeasureConfigKey() {
++        return null;
++    }
++
++    private View wrapWithMeasureButton(final View content,
++                                       final nodomain.freeyourgadget.gadgetbridge.impl.GBDevice device,
++                                       final String key) {
++        final android.content.Context ctx = requireContext();
++        final android.widget.FrameLayout frame = new android.widget.FrameLayout(ctx);
++        frame.addView(content, new android.widget.FrameLayout.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
++        final com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton fab =
++                new com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton(ctx);
++        fab.setText(R.string.r20_measure_now);
++        fab.setIconResource(R.drawable.ic_heartrate);
++        fab.setOnClickListener(v -> {
++            if (!device.isInitialized()) {
++                nodomain.freeyourgadget.gadgetbridge.util.GB.toast(ctx,
++                        getString(R.string.r20_measure_no_value), android.widget.Toast.LENGTH_SHORT,
++                        nodomain.freeyourgadget.gadgetbridge.util.GB.WARN);
++                return;
++            }
++            nodomain.freeyourgadget.gadgetbridge.GBApplication.deviceService(device).onSendConfiguration(key);
++        });
++        final int margin = (int) (16 * ctx.getResources().getDisplayMetrics().density);
++        final android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
++                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
++                android.view.Gravity.BOTTOM | android.view.Gravity.END);
++        lp.setMargins(margin, margin, margin, margin);
++        frame.addView(fab, lp);
++        return frame;
++    }
++
+     @Override
+     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+         TabLayout tabLayout = view.findViewById(R.id.tab_layout);
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/ActivityChartsActivity.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/ActivityChartsActivity.java	2026-12-18 13:27:34.000000000 +0100
+@@ -177,6 +177,11 @@
+ 
+         swipeLayout = findViewById(R.id.activity_swipe_layout);
+         swipeLayout.setOnRefreshListener(this::fetchRecordedData);
++        // R10M v21: nur aktualisieren, wenn die sichtbare Seite ganz oben ist.
++        // Das direkte Kind ist ein LinearLayout, darum sah SwipeRefreshLayout nie,
++        // dass die ScrollView der Diagrammseite bereits nach unten gescrollt war.
++        swipeLayout.setOnChildScrollUpCallback((parent, child) ->
++                r10CanScrollUp(findViewById(R.id.charts_pager)));
+         enableSwipeRefresh(true);
+ 
+         // Set up the ViewPager with the sections adapter.
+@@ -359,6 +364,21 @@
+         return super.onOptionsItemSelected(item);
+     }
+ 
++    /** R10M v21: true, wenn eine sichtbare scrollbare View im Bereich noch nach oben scrollen kann. */
++    private static boolean r10CanScrollUp(final android.view.View v) {
++        if (v == null || v.getVisibility() != android.view.View.VISIBLE || !v.isShown()) return false;
++        final android.graphics.Rect r = new android.graphics.Rect();
++        if (!v.getGlobalVisibleRect(r) || r.width() < v.getWidth() / 2) return false;
++        if (v.canScrollVertically(-1)) return true;
++        if (v instanceof android.view.ViewGroup) {
++            final android.view.ViewGroup g = (android.view.ViewGroup) v;
++            for (int i = 0; i < g.getChildCount(); i++) {
++                if (r10CanScrollUp(g.getChildAt(i))) return true;
++            }
++        }
++        return false;
++    }
++
+     @Override
+     public void enableSwipeRefresh(final boolean enable) {
+         final boolean refreshOnSwipe = GBApplication.getPrefs().refreshOnSwipe();
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureChartFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureChartFragment.java	2026-12-18 11:43:09.000000000 +0100
+@@ -75,6 +75,8 @@
+     private int LEGEND_TEXT_COLOR;
+ 
+     private TimestampTranslation tsTranslation;
++    private View r10Root;
++    private volatile List<R10MeasurementLog.Row> r10Rows;
+ 
+     private TextView mDateView;
+     private LineChart mChart;
+@@ -98,6 +100,7 @@
+                              final ViewGroup container,
+                              final Bundle savedInstanceState) {
+         View rootView = inflater.inflate(R.layout.fragment_blood_pressure_chart, container, false);
++        r10Root = rootView;
+ 
+         mDateView = rootView.findViewById(R.id.date_view);
+         mChart = rootView.findViewById(R.id.blood_pressure_line_chart);
+@@ -131,6 +134,9 @@
+         tsTranslation.shorten(startTs);
+         String formattedDate = new SimpleDateFormat("E, MMM dd", Locale.getDefault()).format(chartsHost.getEndDate());
+         mDateView.setText(formattedDate);
++        r10Rows = R10MeasurementLog.isR10(device)
++                ? R10MeasurementLog.loadBloodPressure(db, device, startTs * 1000L, endTs * 1000L + 999L)
++                : null;
+         return fetchBloodPressureData(db, device, startTs, endTs);
+     }
+ 
+@@ -229,6 +235,13 @@
+             avgLine.enableDashedLine(15f, 10f, 0f);
+             mChart.getAxisLeft().addLimitLine(avgLine);
+         }
++
++        final List<R10MeasurementLog.Row> rows = r10Rows;
++        if (rows != null && r10Root != null) {
++            // R10M: eigener Verlauf statt der Gadgetbridge-Liste «manuelle Messungen»
++            mManualMeasurements.setVisibility(View.GONE);
++            R10MeasurementLog.render(r10Root, rows);
++        }
+     }
+ 
+     @Override
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureCollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureCollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
+@@ -40,4 +40,9 @@
+     public FragmentStateAdapter getFragmentAdapter() {
+         return new BloodPressureFragmentAdapter(this);
+     }
+-}
+\ No newline at end of file
++
++    @Override
++    protected String getMeasureConfigKey() {
++        return nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_BP;
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRateCollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRateCollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
+@@ -39,4 +39,9 @@
+     public FragmentStateAdapter getFragmentAdapter() {
+         return new HeartRateFragmentAdapter(this);
+     }
++
++    @Override
++    protected String getMeasureConfigKey() {
++        return nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_HR;
++    }
+ }
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRatePeriodFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRatePeriodFragment.java	2026-12-18 11:43:01.000000000 +0100
+@@ -73,6 +73,8 @@
+     private LinearLayout hrStatsContainer;
+     private LineChart hrLineChart;
+     private int TOTAL_DAYS;
++    private View r10Root;
++    private volatile List<R10MeasurementLog.Row> r10Rows;
+ 
+     @Override
+     protected boolean isSingleDay() {
+@@ -96,6 +98,7 @@
+     @Override
+     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+         View rootView = inflater.inflate(R.layout.fragment_heart_rate, container, false);
++        r10Root = rootView;
+ 
+         rootView.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> getChartsHost().enableSwipeRefresh(scrollY == 0));
+ 
+@@ -176,6 +179,9 @@
+         Pair<Integer, Integer> startAndEndTs = getStartAndEndTS();
+         final int startTs = startAndEndTs.getKey();
+ 
++        r10Rows = (TOTAL_DAYS == 1 && R10MeasurementLog.isR10(device))
++                ? R10MeasurementLog.loadHeartRate(db, device, startTs * 1000L, startAndEndTs.getValue() * 1000L + 999L)
++                : null;
+         List<HeartRateData> result = new ArrayList<>();
+         for (int i = 0; i < TOTAL_DAYS; i++) {
+             HeartRateData dayData = fetchHeartRateDataForDay(db, device, startTs + i * SEC_PER_DAY);
+@@ -347,6 +353,10 @@
+             // the labels not at 0:00, which causes a shift in the labels
+             x.setAxisMaximum(TOTAL_DAYS - 1);
+         }
++        final List<R10MeasurementLog.Row> rows = r10Rows;
++        if (rows != null && r10Root != null) {
++            R10MeasurementLog.render(r10Root, rows);
++        }
+     }
+ 
+     private void setOneDayData(HeartRateData data, int endTs) {
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10MeasurementLog.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10MeasurementLog.java	2026-12-18 11:43:01.000000000 +0100
+@@ -0,0 +1,304 @@
++/*  R10M-Anpassung (v20): Verlauf der Einzelmessungen als Liste unter den Diagrammen
++    Puls, Blutdruck und SpO2 – eine Zeile pro Messung mit Uhrzeit, Wert und Bewertung.
++
++    This file is part of Gadgetbridge (AGPL-3.0-or-later). */
++package nodomain.freeyourgadget.gadgetbridge.activities.charts;
++
++import android.content.Context;
++import android.graphics.Color;
++import android.graphics.Typeface;
++import android.text.SpannableStringBuilder;
++import android.text.Spanned;
++import android.text.style.RelativeSizeSpan;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.ScrollView;
++import android.widget.TextView;
++
++import androidx.annotation.Nullable;
++import androidx.core.widget.NestedScrollView;
++
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import java.text.SimpleDateFormat;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Date;
++import java.util.List;
++import java.util.Locale;
++
++import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.R;
++import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
++import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator;
++import nodomain.freeyourgadget.gadgetbridge.devices.TimeSampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.devices.r20.R20Coordinator;
++import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
++import nodomain.freeyourgadget.gadgetbridge.model.BloodPressureSample;
++import nodomain.freeyourgadget.gadgetbridge.model.HeartRateSample;
++import nodomain.freeyourgadget.gadgetbridge.model.Spo2Sample;
++
++public final class R10MeasurementLog {
++    private static final Logger LOG = LoggerFactory.getLogger(R10MeasurementLog.class);
++    private static final String TAG_LOG = "r10_measurement_log";
++
++    /** Puls-Werte mit weniger als 2 Min Abstand gehören zur selben Messung. */
++    private static final long HR_GAP_MS = 120_000L;
++
++    public static final int STATUS_NORMAL = 0;
++    public static final int STATUS_LOW = 1;
++    public static final int STATUS_HIGH = 2;
++    public static final int STATUS_VERY_LOW = 3;
++
++    private static final int COLOR_NORMAL = Color.parseColor("#43A047");
++    private static final int COLOR_WARN = Color.parseColor("#FB8C00");
++    private static final int COLOR_ALERT = Color.parseColor("#E53935");
++
++    public static final class Row {
++        final long timestampMs;
++        final String value;
++        final String unit;
++        final int status;
++
++        Row(long timestampMs, String value, String unit, int status) {
++            this.timestampMs = timestampMs;
++            this.value = value;
++            this.unit = unit;
++            this.status = status;
++        }
++    }
++
++    private R10MeasurementLog() {
++    }
++
++    public static boolean isR10(@Nullable GBDevice device) {
++        return device != null && device.getDeviceCoordinator() instanceof R20Coordinator;
++    }
++
++    // ---------------------------------------------------------------- Daten laden
++
++    public static List<Row> loadHeartRate(DBHandler db, GBDevice device, long fromMs, long toMs) {
++        final List<Row> rows = new ArrayList<>();
++        try {
++            final DeviceCoordinator c = device.getDeviceCoordinator();
++            final TimeSampleProvider<? extends HeartRateSample> p =
++                    c.getHeartRateManualSampleProvider(device, db.getDaoSession());
++            if (p == null) return rows;
++            final List<? extends HeartRateSample> samples = p.getAllSamples(fromMs, toMs);
++            HeartRateSample groupStart = null;
++            HeartRateSample last = null;
++            for (HeartRateSample s : samples) {
++                if (s.getHeartRate() <= 0 || s.getHeartRate() >= 255) continue;
++                if (last != null && s.getTimestamp() - last.getTimestamp() > HR_GAP_MS) {
++                    rows.add(hrRow(groupStart, last));
++                    groupStart = null;
++                }
++                if (groupStart == null) groupStart = s;
++                last = s;
++            }
++            if (last != null) rows.add(hrRow(groupStart, last));
++        } catch (Exception e) {
++            LOG.warn("R10 log: heart rate load failed", e);
++        }
++        Collections.reverse(rows);
++        return rows;
++    }
++
++    /** Eine Messung = Startzeit der Messreihe, Wert = letzter (Endergebnis). */
++    private static Row hrRow(HeartRateSample start, HeartRateSample last) {
++        final int bpm = last.getHeartRate();
++        final int status = bpm < 50 ? STATUS_LOW : bpm > 100 ? STATUS_HIGH : STATUS_NORMAL;
++        return new Row(start.getTimestamp(), String.valueOf(bpm), "bpm", status);
++    }
++
++    public static List<Row> loadSpo2(DBHandler db, GBDevice device, long fromMs, long toMs) {
++        final List<Row> rows = new ArrayList<>();
++        try {
++            final TimeSampleProvider<? extends Spo2Sample> p =
++                    device.getDeviceCoordinator().getSpo2SampleProvider(device, db.getDaoSession());
++            if (p == null) return rows;
++            for (Spo2Sample s : p.getAllSamples(fromMs, toMs)) {
++                final int v = s.getSpo2();
++                if (v <= 0 || v > 100) continue;
++                final int status = v >= 95 ? STATUS_NORMAL : v >= 90 ? STATUS_LOW : STATUS_VERY_LOW;
++                rows.add(new Row(s.getTimestamp(), String.valueOf(v), "%", status));
++            }
++        } catch (Exception e) {
++            LOG.warn("R10 log: SpO2 load failed", e);
++        }
++        Collections.reverse(rows);
++        return rows;
++    }
++
++    public static List<Row> loadBloodPressure(DBHandler db, GBDevice device, long fromMs, long toMs) {
++        final List<Row> rows = new ArrayList<>();
++        try {
++            final TimeSampleProvider<? extends BloodPressureSample> p =
++                    device.getDeviceCoordinator().getBloodPressureSampleProvider(device, db.getDaoSession());
++            if (p == null) return rows;
++            for (BloodPressureSample s : p.getAllSamples(fromMs, toMs)) {
++                final int sys = s.getBpSystolic();
++                final int dia = s.getBpDiastolic();
++                if (sys <= 0 || dia <= 0) continue;
++                final int status;
++                if (sys >= 140 || dia >= 90) status = STATUS_HIGH;
++                else if (sys < 90 || dia < 60) status = STATUS_LOW;
++                else status = STATUS_NORMAL;
++                rows.add(new Row(s.getTimestamp(), sys + "/" + dia, "mmHg", status));
++            }
++        } catch (Exception e) {
++            LOG.warn("R10 log: blood pressure load failed", e);
++        }
++        Collections.reverse(rows);
++        return rows;
++    }
++
++    // ---------------------------------------------------------------- Anzeige
++
++    /**
++     * Zeigt den Verlauf am Ende des scrollbaren Inhalts von {@code root}
++     * (ersetzt einen früher angezeigten Verlauf).
++     */
++    public static void render(View root, List<Row> rows) {
++        final ViewGroup content = findScrollContent(root);
++        if (content == null) {
++            LOG.warn("R10 log: no scroll content found");
++            return;
++        }
++        final View old = content.findViewWithTag(TAG_LOG);
++        if (old != null) content.removeView(old);
++        content.addView(buildLog(root.getContext(), rows));
++    }
++
++    @Nullable
++    private static ViewGroup findScrollContent(View v) {
++        if ((v instanceof ScrollView || v instanceof NestedScrollView)
++                && ((ViewGroup) v).getChildCount() > 0
++                && ((ViewGroup) v).getChildAt(0) instanceof ViewGroup) {
++            return (ViewGroup) ((ViewGroup) v).getChildAt(0);
++        }
++        if (v instanceof ViewGroup) {
++            final ViewGroup g = (ViewGroup) v;
++            for (int i = 0; i < g.getChildCount(); i++) {
++                final ViewGroup found = findScrollContent(g.getChildAt(i));
++                if (found != null) return found;
++            }
++        }
++        return null;
++    }
++
++    private static View buildLog(Context ctx, List<Row> rows) {
++        final float dp = ctx.getResources().getDisplayMetrics().density;
++        final int textColor = GBApplication.getTextColor(ctx);
++        final int secondary = GBApplication.getSecondaryTextColor(ctx);
++
++        final LinearLayout box = new LinearLayout(ctx);
++        box.setTag(TAG_LOG);
++        box.setOrientation(LinearLayout.VERTICAL);
++        // Platz unten, damit der Knopf «Jetzt messen» die letzte Zeile nicht verdeckt
++        box.setPadding((int) (20 * dp), (int) (16 * dp), (int) (20 * dp), (int) (96 * dp));
++        box.setLayoutParams(new ViewGroup.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
++
++        // Kopfzeile: Uhr-Symbol + «Verlauf»
++        final LinearLayout header = new LinearLayout(ctx);
++        header.setOrientation(LinearLayout.HORIZONTAL);
++        header.setGravity(Gravity.CENTER_VERTICAL);
++        header.setPadding(0, 0, 0, (int) (8 * dp));
++        final ImageView icon = new ImageView(ctx);
++        icon.setImageResource(R.drawable.ic_history);
++        icon.setColorFilter(textColor);
++        header.addView(icon, new LinearLayout.LayoutParams((int) (26 * dp), (int) (26 * dp)));
++        final TextView title = new TextView(ctx);
++        title.setText(R.string.r10_log_title);
++        title.setTextColor(textColor);
++        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
++        title.setPadding((int) (12 * dp), 0, 0, 0);
++        header.addView(title);
++        box.addView(header);
++
++        if (rows.isEmpty()) {
++            final TextView empty = new TextView(ctx);
++            empty.setText(R.string.r10_log_empty);
++            empty.setTextColor(secondary);
++            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
++            empty.setPadding(0, (int) (12 * dp), 0, (int) (12 * dp));
++            box.addView(empty);
++            return box;
++        }
++
++        final SimpleDateFormat fmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
++        for (int i = 0; i < rows.size(); i++) {
++            final Row r = rows.get(i);
++            final LinearLayout line = new LinearLayout(ctx);
++            line.setOrientation(LinearLayout.HORIZONTAL);
++            line.setGravity(Gravity.CENTER_VERTICAL);
++            line.setPadding(0, (int) (14 * dp), 0, (int) (14 * dp));
++
++            final TextView time = new TextView(ctx);
++            time.setText("• " + fmt.format(new Date(r.timestampMs)));
++            time.setTextColor(secondary);
++            time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
++            line.addView(time, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++
++            final TextView value = new TextView(ctx);
++            final SpannableStringBuilder sb = new SpannableStringBuilder(r.value);
++            sb.append(' ');
++            final int unitStart = sb.length();
++            sb.append(r.unit);
++            sb.setSpan(new RelativeSizeSpan(0.6f), unitStart, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
++            value.setText(sb);
++            value.setTextColor(textColor);
++            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
++            line.addView(value, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f));
++
++            final TextView status = new TextView(ctx);
++            status.setText(statusText(r.status));
++            status.setTextColor(statusColor(r.status));
++            status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
++            status.setTypeface(Typeface.DEFAULT_BOLD);
++            status.setGravity(Gravity.END);
++            line.addView(status, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++
++            box.addView(line);
++
++            if (i < rows.size() - 1) {
++                final View sep = new View(ctx);
++                sep.setBackgroundColor(secondary);
++                sep.setAlpha(0.25f);
++                box.addView(sep, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, (int) dp)));
++            }
++        }
++        return box;
++    }
++
++    private static int statusText(int status) {
++        switch (status) {
++            case STATUS_LOW:
++                return R.string.r10_log_status_low;
++            case STATUS_HIGH:
++                return R.string.r10_log_status_high;
++            case STATUS_VERY_LOW:
++                return R.string.r10_log_status_very_low;
++            default:
++                return R.string.r10_log_status_normal;
++        }
++    }
++
++    private static int statusColor(int status) {
++        switch (status) {
++            case STATUS_LOW:
++            case STATUS_HIGH:
++                return COLOR_WARN;
++            case STATUS_VERY_LOW:
++                return COLOR_ALERT;
++            default:
++                return COLOR_NORMAL;
++        }
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2ChartFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2ChartFragment.java	2026-12-18 11:43:01.000000000 +0100
+@@ -70,6 +70,7 @@
+     private int LEGEND_TEXT_COLOR;
+ 
+     private TimestampTranslation tsTranslation;
++    private volatile List<R10MeasurementLog.Row> r10Rows;
+ 
+     @Override
+     protected void init() {
+@@ -104,6 +105,9 @@
+         tsTranslation.shorten(startTs);
+         String formattedDate = new SimpleDateFormat("E, MMM dd").format(chartsHost.getEndDate());
+         binding.dateView.setText(formattedDate);
++        r10Rows = R10MeasurementLog.isR10(device)
++                ? R10MeasurementLog.loadSpo2(db, device, startTs * 1000L, endTs * 1000L + 999L)
++                : null;
+         return fetchSpo2Data(db, device, startTs, endTs);
+     }
+ 
+@@ -217,6 +221,13 @@
+         }
+ 
+         binding.spo2LineChart.setData(lineData);
++
++        final List<R10MeasurementLog.Row> rows = r10Rows;
++        if (rows != null) {
++            // R10M: eigener Verlauf statt der Gadgetbridge-Liste «manuelle Messungen»
++            binding.manualMeasurements.setVisibility(View.GONE);
++            R10MeasurementLog.render(binding.getRoot(), rows);
++        }
+     }
+ 
+     @Override
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2CollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2CollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
+@@ -39,5 +39,9 @@
+     public FragmentStateAdapter getFragmentAdapter() {
+         return new Spo2FragmentAdapter(this);
+     }
+-}
+ 
++    @Override
++    protected String getMeasureConfigKey() {
++        return nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_SPO2;
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/AbstractGaugeWidget.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/AbstractGaugeWidget.java	2026-12-17 12:14:50.000000000 +0100
+@@ -37,6 +37,7 @@
+     private static final Logger LOG = LoggerFactory.getLogger(AbstractGaugeWidget.class);
+ 
+     private TextView gaugeValue;
++    private TextView gaugeLabelView;
+     private ImageView gaugeBar;
+     protected GaugeDrawer gaugeDrawer;
+ 
+@@ -67,6 +68,8 @@
+         gaugeDrawer = new GaugeDrawer();
+         final TextView gaugeLabel = fragmentView.findViewById(R.id.gauge_label);
+         gaugeLabel.setText(label);
++        gaugeLabelView = gaugeLabel;
++        gaugeLabel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+ 
+         fillData();
+ 
+@@ -135,6 +138,29 @@
+         gaugeValue.setText(text);
+     }
+ 
++    /** Value plus a smaller second line with the time of the measurement (R10M). */
++    protected void setTextWithTime(final String value, final long timestampMs) {
++        setText(value);
++        if (gaugeLabelView == null) return;
++        if (timestampMs <= 0) {
++            gaugeLabelView.setText(label);
++            return;
++        }
++        final java.util.Calendar now = java.util.Calendar.getInstance();
++        final java.util.Calendar then = java.util.Calendar.getInstance();
++        then.setTimeInMillis(timestampMs);
++        final boolean sameDay = now.get(java.util.Calendar.YEAR) == then.get(java.util.Calendar.YEAR)
++                && now.get(java.util.Calendar.DAY_OF_YEAR) == then.get(java.util.Calendar.DAY_OF_YEAR);
++        final String time = new java.text.SimpleDateFormat(sameDay ? "HH:mm" : "dd.MM. HH:mm",
++                java.util.Locale.getDefault()).format(new java.util.Date(timestampMs));
++        // Label first, measurement time below it (keeps the value inside the gauge).
++        final String name = getString(label);
++        final android.text.SpannableString s = new android.text.SpannableString(name + "\n" + time);
++        s.setSpan(new android.text.style.RelativeSizeSpan(0.85f), name.length(), s.length(),
++                android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
++        gaugeLabelView.setText(s);
++    }
++
+     /**
+      * Draw a simple gauge.
+      *
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardBloodPressureWidget.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardBloodPressureWidget.java	2026-12-17 11:54:24.000000000 +0100
+@@ -84,6 +84,7 @@
+ 
+         dashboardData.put("bp_systolic",  latestSystolic);
+         dashboardData.put("bp_diastolic", latestDiastolic);
++        dashboardData.put("bp_timestamp", latestTimestamp);
+     }
+ 
+     @Override
+@@ -92,7 +93,8 @@
+         final Integer diastolic = (Integer) dashboardData.get("bp_diastolic");
+ 
+         if (systolic != null && systolic > 0 && diastolic != null && diastolic > 0) {
+-            setText(systolic + "/" + diastolic);
++            final Long ts = (Long) dashboardData.get("bp_timestamp");
++            setTextWithTime(systolic + "/" + diastolic, ts != null ? ts : 0L);
+ 
+             // WHO classification: color and gauge position based on systolic/diastolic values
+             final int color;
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardHeartRateWidget.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardHeartRateWidget.java	2026-12-17 11:54:24.000000000 +0100
+@@ -0,0 +1,97 @@
++/*
++    Copyright (C) 2026 Christian Breiteneder
++
++    This file is part of Gadgetbridge.
++
++    Gadgetbridge is free software: you can redistribute it and/or modify
++    it under the terms of the GNU Affero General Public License as published
++    by the Free Software Foundation, either version 3 of the License, or
++    (at your option) any later version.
++
++    Gadgetbridge is distributed in the hope that it will be useful,
++    but WITHOUT ANY WARRANTY; without even the implied warranty of
++    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++    GNU Affero General Public License for more details.
++
++    You should have received a copy of the GNU Affero General Public License
++    along with this program.  If not, see <http://www.gnu.org/licenses/>.
++*/
++package nodomain.freeyourgadget.gadgetbridge.activities.dashboard;
++
++import android.graphics.Color;
++import android.os.Bundle;
++
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import java.util.List;
++
++import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.R;
++import nodomain.freeyourgadget.gadgetbridge.activities.DashboardFragment;
++import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
++import nodomain.freeyourgadget.gadgetbridge.devices.TimeSampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
++import nodomain.freeyourgadget.gadgetbridge.model.HeartRateSample;
++
++/** Latest manual / measured heart rate with time (added for R10M). */
++public class DashboardHeartRateWidget extends AbstractGaugeWidget {
++    private static final Logger LOG = LoggerFactory.getLogger(DashboardHeartRateWidget.class);
++
++    public DashboardHeartRateWidget() {
++        super(R.string.menuitem_hr, "heartrate");
++    }
++
++    public static DashboardHeartRateWidget newInstance(final DashboardFragment.DashboardData dashboardData) {
++        final DashboardHeartRateWidget fragment = new DashboardHeartRateWidget();
++        final Bundle args = new Bundle();
++        args.putSerializable(ARG_DASHBOARD_DATA, dashboardData);
++        fragment.setArguments(args);
++        return fragment;
++    }
++
++    @Override
++    protected boolean isSupportedBy(final GBDevice device) {
++        return device.getDeviceCoordinator().supportsManualHeartRateMeasurement(device);
++    }
++
++    @Override
++    protected void populateData(final DashboardFragment.DashboardData dashboardData) {
++        int latest = 0;
++        long latestTs = 0;
++        try (DBHandler db = GBApplication.acquireDbReadOnly()) {
++            for (final GBDevice dev : getSupportedDevices(dashboardData)) {
++                final TimeSampleProvider<? extends HeartRateSample> provider = dev.getDeviceCoordinator()
++                        .getHeartRateManualSampleProvider(dev, db.getDaoSession());
++                if (provider == null) continue;
++                final List<? extends HeartRateSample> samples = provider.getAllSamples(
++                        dashboardData.timeFrom * 1000L, dashboardData.timeTo * 1000L);
++                for (final HeartRateSample s : samples) {
++                    if (s.getHeartRate() > 0 && s.getTimestamp() >= latestTs) {
++                        latestTs = s.getTimestamp();
++                        latest = s.getHeartRate();
++                    }
++                }
++            }
++        } catch (final Exception e) {
++            LOG.error("Could not get heart rate samples", e);
++        }
++        dashboardData.put("hr_latest", latest);
++        dashboardData.put("hr_latest_ts", latestTs);
++    }
++
++    @Override
++    protected void draw(final DashboardFragment.DashboardData dashboardData) {
++        final Integer hr = (Integer) dashboardData.get("hr_latest");
++        final Long ts = (Long) dashboardData.get("hr_latest_ts");
++        if (hr != null && hr > 0) {
++            setTextWithTime(hr + " bpm", ts != null ? ts : 0L);
++            final int color = hr < 50 ? Color.rgb(33, 150, 243)
++                    : hr <= 100 ? Color.rgb(76, 175, 80) : Color.rgb(244, 67, 54);
++            drawSimpleGauge(color, Math.max(0f, Math.min(1f, (hr - 30) / 150f)));
++        } else {
++            setText(getString(R.string.stats_empty_value));
++            drawSimpleGauge(Color.GRAY, -1);
++        }
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardSpo2Widget.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardSpo2Widget.java	2026-12-17 11:54:31.000000000 +0100
+@@ -0,0 +1,97 @@
++/*
++    Copyright (C) 2026 Christian Breiteneder
++
++    This file is part of Gadgetbridge.
++
++    Gadgetbridge is free software: you can redistribute it and/or modify
++    it under the terms of the GNU Affero General Public License as published
++    by the Free Software Foundation, either version 3 of the License, or
++    (at your option) any later version.
++
++    Gadgetbridge is distributed in the hope that it will be useful,
++    but WITHOUT ANY WARRANTY; without even the implied warranty of
++    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++    GNU Affero General Public License for more details.
++
++    You should have received a copy of the GNU Affero General Public License
++    along with this program.  If not, see <http://www.gnu.org/licenses/>.
++*/
++package nodomain.freeyourgadget.gadgetbridge.activities.dashboard;
++
++import android.graphics.Color;
++import android.os.Bundle;
++
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import java.util.List;
++
++import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.R;
++import nodomain.freeyourgadget.gadgetbridge.activities.DashboardFragment;
++import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
++import nodomain.freeyourgadget.gadgetbridge.devices.TimeSampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
++import nodomain.freeyourgadget.gadgetbridge.model.Spo2Sample;
++
++/** Latest SpO2 value with time (added for R10M). */
++public class DashboardSpo2Widget extends AbstractGaugeWidget {
++    private static final Logger LOG = LoggerFactory.getLogger(DashboardSpo2Widget.class);
++
++    public DashboardSpo2Widget() {
++        super(R.string.menuitem_spo2, "spo2");
++    }
++
++    public static DashboardSpo2Widget newInstance(final DashboardFragment.DashboardData dashboardData) {
++        final DashboardSpo2Widget fragment = new DashboardSpo2Widget();
++        final Bundle args = new Bundle();
++        args.putSerializable(ARG_DASHBOARD_DATA, dashboardData);
++        fragment.setArguments(args);
++        return fragment;
++    }
++
++    @Override
++    protected boolean isSupportedBy(final GBDevice device) {
++        return device.getDeviceCoordinator().supportsSpo2(device);
++    }
++
++    @Override
++    protected void populateData(final DashboardFragment.DashboardData dashboardData) {
++        int latest = 0;
++        long latestTs = 0;
++        try (DBHandler db = GBApplication.acquireDbReadOnly()) {
++            for (final GBDevice dev : getSupportedDevices(dashboardData)) {
++                final TimeSampleProvider<? extends Spo2Sample> provider = dev.getDeviceCoordinator()
++                        .getSpo2SampleProvider(dev, db.getDaoSession());
++                if (provider == null) continue;
++                final List<? extends Spo2Sample> samples = provider.getAllSamples(
++                        dashboardData.timeFrom * 1000L, dashboardData.timeTo * 1000L);
++                for (final Spo2Sample s : samples) {
++                    if (s.getSpo2() > 0 && s.getTimestamp() >= latestTs) {
++                        latestTs = s.getTimestamp();
++                        latest = s.getSpo2();
++                    }
++                }
++            }
++        } catch (final Exception e) {
++            LOG.error("Could not get SpO2 samples", e);
++        }
++        dashboardData.put("spo2_latest", latest);
++        dashboardData.put("spo2_latest_ts", latestTs);
++    }
++
++    @Override
++    protected void draw(final DashboardFragment.DashboardData dashboardData) {
++        final Integer hr = (Integer) dashboardData.get("spo2_latest");
++        final Long ts = (Long) dashboardData.get("spo2_latest_ts");
++        if (hr != null && hr > 0) {
++            setTextWithTime(hr + " %", ts != null ? ts : 0L);
++            final int color = hr >= 95 ? Color.rgb(76, 175, 80)
++                    : hr >= 90 ? Color.rgb(255, 152, 0) : Color.rgb(244, 67, 54);
++            drawSimpleGauge(color, Math.max(0f, Math.min(1f, (hr - 80) / 20f)));
++        } else {
++            setText(getString(R.string.stats_empty_value));
++            drawSimpleGauge(Color.GRAY, -1);
++        }
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R10StepsActivitySampleProvider.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R10StepsActivitySampleProvider.java	2026-12-18 07:28:59.000000000 +0100
+@@ -0,0 +1,140 @@
++package nodomain.freeyourgadget.gadgetbridge.devices.r20;
++
++import androidx.annotation.NonNull;
++
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.List;
++
++import nodomain.freeyourgadget.gadgetbridge.devices.GenericMetricSampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.devices.GenericSleepStageSampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSample;
++import nodomain.freeyourgadget.gadgetbridge.model.ActivitySample;
++import nodomain.freeyourgadget.gadgetbridge.devices.generic_hr.GenericHeartRateActivitySampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession;
++import nodomain.freeyourgadget.gadgetbridge.entities.GenericActivitySample;
++import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
++import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind;
++import nodomain.freeyourgadget.gadgetbridge.model.MetricSample;
++
++/**
++ * R10M: heart-rate based activity samples plus per-minute step samples
++ * synthesized from the ring's 30-minute step buckets.
++ */
++public class R10StepsActivitySampleProvider extends GenericHeartRateActivitySampleProvider {
++    private static final Logger LOG = LoggerFactory.getLogger(R10StepsActivitySampleProvider.class);
++    private final GenericMetricSampleProvider metricProvider;
++    private final GenericSleepStageSampleProvider sleepProvider;
++
++    public R10StepsActivitySampleProvider(@NonNull GBDevice device, @NonNull DaoSession session) {
++        super(device, session);
++        this.metricProvider = new GenericMetricSampleProvider(device, session);
++        this.sleepProvider = new GenericSleepStageSampleProvider(device, session);
++    }
++
++    @NonNull
++    @Override
++    public List<GenericActivitySample> getAllActivitySamples(int timestampFrom, int timestampTo) {
++        final List<GenericActivitySample> result = new ArrayList<>(super.getAllActivitySamples(timestampFrom, timestampTo));
++        try {
++            // Buckets are keyed by their start; include one that started before the range.
++            final List<? extends MetricSample> buckets = metricProvider.getAllSamples(
++                    MetricSample.Metric.GENERIC_STEPS_BUCKET,
++                    (timestampFrom - 3600L) * 1000L, timestampTo * 1000L);
++            for (final MetricSample b : buckets) {
++                final int steps = (int) Math.round(b.getMetricScore());
++                final long extra = b.getMetricExtra() != null ? b.getMetricExtra() : 0L;
++                int durSec = (int) (extra % 10000L);
++                final int distanceM = (int) ((extra / 10000L) % 100000L);
++                final int kcal = (int) (extra / 10000L / 100000L);
++                if (durSec <= 0) durSec = 1800;
++                final int minutes = Math.max(1, durSec / 60);
++                final int startSec = (int) (b.getTimestamp() / 1000L);
++                for (int m = 0; m < minutes; m++) {
++                    final int ts = startSec + m * 60;
++                    if (ts < timestampFrom || ts > timestampTo) continue;
++                    final GenericActivitySample s = createActivitySample();
++                    s.setProvider(this);
++                    s.setTimestamp(ts);
++                    s.setRawKind(ActivityKind.ACTIVITY.getCode());
++                    s.setRawIntensity(steps > 0 ? 1 : 0);
++                    s.setSteps(share(steps, minutes, m));
++                    s.setDistanceCm(share(distanceM * 100, minutes, m));
++                    s.setActiveCalories(share(kcal, minutes, m));
++                    result.add(s);
++                }
++            }
++        } catch (Exception e) {
++            LOG.warn("R10 step buckets could not be loaded", e);
++        }
++        try {
++            overlaySleep(result, timestampFrom, timestampTo);
++        } catch (Exception e) {
++            LOG.warn("R10 sleep stages could not be loaded", e);
++        }
++        result.sort(Comparator.comparingInt(GenericActivitySample::getTimestamp));
++        return result;
++    }
++
++    /**
++     * Sleep stages are stored by R20DeviceSupport as GenericSleepStageSample with
++     * timestamp in ms, duration in SECONDS and stage = ActivityKind code.
++     * Marks existing samples inside a stage with the sleep kind and fills every
++     * minute of the stage with a sample, so SleepAnalysis (dashboard, sleep chart,
++     * Health Connect export) sees a continuous sleep session.
++     */
++    private void overlaySleep(List<GenericActivitySample> result, int timestampFrom, int timestampTo) {
++        // Stages may start up to a day before the range (night crossing the boundary).
++        final List<GenericSleepStageSample> stages = sleepProvider.getAllSamples(
++                (timestampFrom - 86400L) * 1000L, timestampTo * 1000L);
++        if (stages.isEmpty()) return;
++
++        final Map<Integer, GenericActivitySample> byTs = new HashMap<>();
++        for (GenericActivitySample s : result) byTs.put(s.getTimestamp(), s);
++
++        int marked = 0;
++        for (GenericSleepStageSample st : stages) {
++            final ActivityKind kind = ActivityKind.fromCode(st.getStage());
++            if (kind != ActivityKind.DEEP_SLEEP && kind != ActivityKind.LIGHT_SLEEP
++                    && kind != ActivityKind.REM_SLEEP && kind != ActivityKind.AWAKE_SLEEP) continue;
++            final int start = (int) (st.getTimestamp() / 1000L);
++            final int end = start + Math.max(60, st.getDuration());
++            if (end <= timestampFrom || start > timestampTo) continue;
++
++            // Existing samples (HR, steps) inside the stage.
++            for (GenericActivitySample s : result) {
++                final int ts = s.getTimestamp();
++                if (ts >= start && ts < end) {
++                    s.setRawKind(kind.getCode());
++                    s.setRawIntensity(ActivitySample.NOT_MEASURED);
++                }
++            }
++            // One sample per minute of the stage.
++            for (int ts = start; ts < end; ts += 60) {
++                if (ts < timestampFrom || ts > timestampTo || byTs.containsKey(ts)) continue;
++                final GenericActivitySample s = createActivitySample();
++                s.setProvider(this);
++                s.setTimestamp(ts);
++                s.setRawKind(kind.getCode());
++                s.setRawIntensity(ActivitySample.NOT_MEASURED);
++                s.setSteps(0);
++                result.add(s);
++                byTs.put(ts, s);
++                marked++;
++            }
++        }
++        LOG.debug("R10 sleep overlay: {} stages, {} filled minutes", stages.size(), marked);
++    }
++
++    /** Split {@code total} over {@code parts}, giving the remainder to the first slots. */
++    private static int share(int total, int parts, int index) {
++        if (total <= 0) return 0;
++        int base = total / parts;
++        return base + (index < total % parts ? 1 : 0);
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java	2026-12-17 13:15:37.000000000 +0100
+@@ -89,7 +89,7 @@
+     @Override
+     protected Pattern getSupportedDeviceName() {
+         // R20 advertises as "R20 <hex>"; firmware internal name is "R11M".
+-        return Pattern.compile("^(R20([ _-].*)?|R11M)$", Pattern.CASE_INSENSITIVE);
++        return Pattern.compile("^(R20([ _-].*)?|R1[01]M([ _-].*)?)$", Pattern.CASE_INSENSITIVE);
+     }
+ 
+     @Override
+@@ -164,7 +164,7 @@
+         // see real data instead of an empty view. Pattern lifted from
+         // {@link nodomain.freeyourgadget.gadgetbridge.devices.generic_hr.GenericHeartRateActivitySampleProvider}.
+         // TODO(#6239): per @ThomasKuehne, UI should read from HR provider directly; tracked separately.
+-        return new GenericHeartRateActivitySampleProvider(device, session);
++        return new R10StepsActivitySampleProvider(device, session);
+     }
+ 
+     @Nullable
+@@ -230,7 +230,10 @@
+ 
+     // -------- Capabilities --------
+ 
+-    @Override public boolean supportsStepCounter(@NonNull GBDevice device)      { return false; }
++    @Override public boolean supportsStepCounter(@NonNull GBDevice device)      { return true; }
++    /** Needed so Gadgetbridge shows the bottom bar and opens the dashboard at start. */
++    @Override public boolean supportsActivityTracking(@NonNull GBDevice device) { return true; }
++    @Override public boolean supportsSpeedzones(@NonNull GBDevice device)       { return false; }
+     @Override public boolean supportsDataFetching(@NonNull GBDevice device)     { return true; }
+     @Override public boolean supportsRealtimeData(@NonNull GBDevice device)     { return true; }
+     @Override public boolean supportsHeartRateMeasurement(@NonNull GBDevice device) { return true; }
+@@ -258,8 +261,20 @@
+     @Override
+     public DeviceSpecificSettings getDeviceSpecificSettings(final GBDevice device) {
+         final DeviceSpecificSettings settings = new DeviceSpecificSettings();
+-        settings.addRootScreen(DeviceSpecificSettingsScreen.HEALTH)
+-                .add(R.xml.devicesettings_spo2);
++        final java.util.List<Integer> health = settings.addRootScreen(DeviceSpecificSettingsScreen.HEALTH);
++        health.add(R.xml.devicesettings_r20_auto_measure);
+         return settings;
+     }
++
++    @Override
++    public java.util.List<nodomain.freeyourgadget.gadgetbridge.devices.DeviceCardAction> getCustomActions() {
++        final java.util.List<nodomain.freeyourgadget.gadgetbridge.devices.DeviceCardAction> list = new java.util.ArrayList<>(3);
++        list.add(new R20MeasureCardAction(R.drawable.ic_heartrate, R.string.r20_measure_hr,
++                nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_HR));
++        list.add(new R20MeasureCardAction(R.drawable.baseline_bloodtype_24, R.string.r20_measure_bp,
++                nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_BP));
++        list.add(new R20MeasureCardAction(R.drawable.ic_spo2, R.string.r20_measure_spo2,
++                nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_SPO2));
++        return list;
++    }
+ }
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20MeasureCardAction.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20MeasureCardAction.java	2026-12-17 11:56:08.000000000 +0100
+@@ -0,0 +1,43 @@
++package nodomain.freeyourgadget.gadgetbridge.devices.r20;
++
++import android.content.Context;
++
++import androidx.annotation.NonNull;
++
++import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCardAction;
++import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
++
++/** Device-card button that starts a manual measurement on the ring (R10M). */
++public class R20MeasureCardAction implements DeviceCardAction {
++    private final int icon;
++    private final int description;
++    private final String configKey;
++
++    public R20MeasureCardAction(int icon, int description, String configKey) {
++        this.icon = icon;
++        this.description = description;
++        this.configKey = configKey;
++    }
++
++    @Override
++    public int getIcon(@NonNull GBDevice device) {
++        return icon;
++    }
++
++    @NonNull
++    @Override
++    public String getDescription(@NonNull GBDevice device, @NonNull Context context) {
++        return context.getString(description);
++    }
++
++    @Override
++    public boolean isVisible(@NonNull GBDevice device) {
++        return device.isInitialized();
++    }
++
++    @Override
++    public void onClick(@NonNull GBDevice device, @NonNull Context context) {
++        GBApplication.deviceService(device).onSendConfiguration(configKey);
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/model/MetricSample.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/model/MetricSample.java	2026-12-17 13:02:30.000000000 +0100
+@@ -127,6 +127,10 @@
+         /// Sleep Regularity Index (Phillips 2017) — 0-100, higher = more regular.
+         /// metricScore: 0-100. metricExtra: number of nights compared.
+         GENERIC_SLEEP_REGULARITY(18, UNIT_NONE),
++        /// R10M: 30-minute step bucket from the ring's sport history.
++        /// timestamp: bucket start. metricScore: steps.
++        /// metricExtra: ((kcal * 100000 + distanceMeters) * 10000) + durationSec.
++        GENERIC_STEPS_BUCKET(19, UNIT_NONE),
+         ;
+ 
+         final public int dbId;
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java	2026-12-18 07:28:59.000000000 +0100
+@@ -18,7 +18,17 @@
+ 
+ import android.bluetooth.BluetoothGatt;
+ import android.bluetooth.BluetoothGattCharacteristic;
++import android.app.AlarmManager;
++import android.app.PendingIntent;
++import android.content.BroadcastReceiver;
++import android.content.Context;
+ import android.content.Intent;
++import android.content.IntentFilter;
++import android.os.Build;
++import android.os.PowerManager;
++import android.widget.Toast;
++
++import androidx.core.content.ContextCompat;
+ import android.os.Handler;
+ 
+ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+@@ -32,6 +42,7 @@
+ import java.util.UUID;
+ 
+ import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.R;
+ import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
+ import nodomain.freeyourgadget.gadgetbridge.database.DBHelper;
+ import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventBatteryInfo;
+@@ -128,6 +139,30 @@
+     private final Object hrBufferLock = new Object();
+     private long hrBufferLastFlushMs = 0L;
+     private final Handler handler = new Handler();
++    private volatile boolean batteryFromDeviceInfo = false;
++
++    /** R10M: debounced ACTION_NEW_DATA so "sync after device sync" (Health Connect) fires. */
++    private static final long NEW_DATA_SIGNAL_DELAY_MS = 20_000L;
++    private final Runnable newDataSignalRunnable = () -> {
++        try {
++            try {
++                TransactionBuilder tb = createTransactionBuilder("R20 battery refresh");
++                writePacket(tb, R20Packet.getDeviceInfo());
++                tb.queue();
++            } catch (Exception e) {
++                LOG.warn("R20 battery refresh failed", e);
++            }
++            LOG.info("R20 signalling new data (Health Connect sync trigger)");
++            GB.signalActivityDataFinish(getDevice());
++        } catch (Exception e) {
++            LOG.warn("R20 new-data signal failed", e);
++        }
++    };
++
++    private void scheduleNewDataSignal() {
++        handler.removeCallbacks(newDataSignalRunnable);
++        handler.postDelayed(newDataSignalRunnable, NEW_DATA_SIGNAL_DELAY_MS);
++    }
+ 
+     /** Tracks whether we've already attempted a stale-bond recovery this session
+      *  to avoid spinning if the firmware persistently refuses our commands. */
+@@ -142,6 +177,54 @@
+         }
+     };
+ 
++    // -------- Manual + scheduled measurements (R10M additions) --------
++
++    public static final String PREF_MANUAL_MEASURE_HR   = "r20_manual_measure_hr";
++    public static final String PREF_MANUAL_MEASURE_BP   = "r20_manual_measure_bp";
++    public static final String PREF_MANUAL_MEASURE_SPO2 = "r20_manual_measure_spo2";
++    public static final String PREF_AUTO_MEASURE_ENABLED  = "r20_auto_measure_enabled";
++    public static final String PREF_AUTO_MEASURE_INTERVAL = "r20_auto_measure_interval";
++    public static final String PREF_AUTO_MEASURE_HR   = "r20_auto_measure_hr";
++    public static final String PREF_AUTO_MEASURE_BP   = "r20_auto_measure_bp";
++    public static final String PREF_AUTO_MEASURE_SPO2 = "r20_auto_measure_spo2";
++    public static final String PREF_AUTO_MEASURE_WINDOW = "r20_auto_measure_window";
++    public static final String PREF_AUTO_MEASURE_START  = "r20_auto_measure_start";
++    public static final String PREF_AUTO_MEASURE_END    = "r20_auto_measure_end";
++    public static final String DEFAULT_AUTO_INTERVAL_MIN = "30";
++
++    private static final String ACTION_AUTO_MEASURE =
++            "nodomain.freeyourgadget.gadgetbridge.r20.AUTO_MEASURE";
++    private static final String EXTRA_ADDRESS = "address";
++    /** Max time one measurement may run before we stop it. */
++    private static final long MEASURE_TIMEOUT_MS = 75_000L;
++    /** Pause between two measurements of one auto run. */
++    private static final long MEASURE_GAP_MS = 5_000L;
++
++    private final java.util.ArrayDeque<Integer> measureQueue = new java.util.ArrayDeque<>();
++    private int currentMeasureType = -1;
++    private boolean currentMeasureManual = false;
++    private int lastStdHr = 0;
++    private long currentMeasureStartMs = 0L;
++    private PowerManager.WakeLock measureWakeLock;
++    private boolean autoReceiverRegistered = false;
++
++    private final Runnable measureTimeoutRunnable = () -> finishCurrentMeasurement(null);
++
++    private final BroadcastReceiver autoMeasureReceiver = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++            if (intent == null || !ACTION_AUTO_MEASURE.equals(intent.getAction())) return;
++            String addr = intent.getStringExtra(EXTRA_ADDRESS);
++            if (addr != null && getDevice() != null && !addr.equalsIgnoreCase(getDevice().getAddress())) return;
++            LOG.info("R20 auto-measure alarm fired");
++            try {
++                runAutoMeasurements();
++            } finally {
++                scheduleNextAutoMeasure();
++            }
++        }
++    };
++
+     public R20DeviceSupport() {
+         super(LOG);
+         addSupportedService(GattService.UUID_SERVICE_HEART_RATE);
+@@ -162,6 +245,12 @@
+     protected TransactionBuilder initializeDevice(final TransactionBuilder builder) {
+         recoveryAttempted.set(false);
+         builder.setDeviceState(GBDevice.State.INITIALIZING);
++        if (!getDevicePrefs().getBoolean("r20_steps_bucket_migrated", false)) {
++            getDevicePrefs().getPreferences().edit()
++                    .remove(HWM_SPORT)
++                    .putBoolean("r20_steps_bucket_migrated", true)
++                    .apply();
++        }
+ 
+         // Enable indications on the vendor write+indicate characteristic (BE94/0001)
+         // and the vendor notify-only characteristic (BE94/0003).  The SDK enables
+@@ -177,7 +266,9 @@
+         // (the standard 0x2A37 stream returns a stale value with sensor-contact
+         // flag = NO).
+         writePacket(builder, R20Packet.settingTime());
+-        applySpo2MonitoringPreferences(builder);
++        // R10M: the ring's own monitoring (interval / SpO2 switch) is left to the
++        // OEM app. Measurements are scheduled by Gadgetbridge instead
++        // ("Automatisch messen"), so we no longer overwrite the ring settings.
+         writePacket(builder, R20Packet.enableHealthSensors(true));
+ 
+         // Initial info pulls.
+@@ -197,6 +288,7 @@
+         writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_ALL));
+ 
+         builder.setDeviceState(GBDevice.State.INITIALIZED);
++        handler.postDelayed(this::scheduleNextAutoMeasure, 3_000L);
+         return builder;
+     }
+ 
+@@ -261,8 +353,24 @@
+ 
+     @Override
+     public void onSendConfiguration(final String config) {
+-        if (DeviceSettingsPreferenceConst.PREF_SPO2_ALL_DAY_MONITORING.equals(config)
+-                || DeviceSettingsPreferenceConst.PREF_SPO2_MEASUREMENT_INTERVAL.equals(config)) {
++        if (PREF_MANUAL_MEASURE_HR.equals(config)) {
++            handler.post(() -> startManualMeasurement(R20Constants.MEASURE_HEART_RATE));
++            return;
++        }
++        if (PREF_MANUAL_MEASURE_BP.equals(config)) {
++            handler.post(() -> startManualMeasurement(R20Constants.MEASURE_BLOOD_PRESSURE));
++            return;
++        }
++        if (PREF_MANUAL_MEASURE_SPO2.equals(config)) {
++            handler.post(() -> startManualMeasurement(R20Constants.MEASURE_BLOOD_OXYGEN));
++            return;
++        }
++        if (config != null && config.startsWith("r20_auto_measure_")) {
++            handler.post(this::scheduleNextAutoMeasure);
++            return;
++        }
++        if (false && (DeviceSettingsPreferenceConst.PREF_SPO2_ALL_DAY_MONITORING.equals(config)
++                || DeviceSettingsPreferenceConst.PREF_SPO2_MEASUREMENT_INTERVAL.equals(config))) {
+             try {
+                 TransactionBuilder b = createTransactionBuilder("R20 update SpO2 monitor pref");
+                 applySpo2MonitoringPreferences(b);
+@@ -317,12 +425,27 @@
+                 GBDeviceEventVersionInfo ev = new GBDeviceEventVersionInfo();
+                 ev.fwVersion = fw;
+                 evaluateGBDeviceEvent(ev);
+-                LOG.info("R20 fw version: {}", fw);
++                LOG.info("R20 fw version: {} raw: {}", fw, GB.hexdump(p));
++                // R10M fork (v15): YCBT device-info layout is
++                // [0-1] device id, [2] minor, [3] major, [4] battery state, [5] battery %.
++                // This is what the OEM app (Smart Health) shows; the power-statistics
++                // byte used before always read 100 on the R10M.
++                if (p.length >= 6) {
++                    int pct = p[5] & 0xFF;
++                    if (pct <= 100) {
++                        batteryFromDeviceInfo = true;
++                        GBDeviceEventBatteryInfo bev = new GBDeviceEventBatteryInfo();
++                        bev.level = pct;
++                        evaluateGBDeviceEvent(bev);
++                        LOG.info("R20 battery from device info: {}% (state byte {})", pct, p[4] & 0xFF);
++                    }
++                }
+                 break;
+             }
+             case R20Constants.GET_POWER_STATISTICS: {
+                 int pct = R20Packet.parseBatteryPercent(p);
+-                if (pct >= 0) {
++                LOG.debug("R20 power statistics raw ({}b): {}", p.length, GB.hexdump(p));
++                if (pct >= 0 && !batteryFromDeviceInfo) {
+                     GBDeviceEventBatteryInfo ev = new GBDeviceEventBatteryInfo();
+                     ev.level = pct;
+                     evaluateGBDeviceEvent(ev);
+@@ -333,10 +456,16 @@
+                 LOG.info("R20 current step count: {}", R20Packet.parseStepCount(p));
+                 break;
+             case R20Constants.REAL_UPLOAD_HEART:
+-                if (p.length >= 1) persistHr(System.currentTimeMillis(), p[0] & 0xFF);
++                if (p.length >= 1) {
++                    persistHr(System.currentTimeMillis(), p[0] & 0xFF);
++                    onMeasurementValue(R20Constants.MEASURE_HEART_RATE, (p[0] & 0xFF) + " bpm", (p[0] & 0xFF) > 0);
++                }
+                 break;
+             case R20Constants.REAL_UPLOAD_BLOOD_OXY:
+-                if (p.length >= 1) persistSpo2(System.currentTimeMillis(), p[0] & 0xFF);
++                if (p.length >= 1) {
++                    persistSpo2(System.currentTimeMillis(), p[0] & 0xFF);
++                    onMeasurementValue(R20Constants.MEASURE_BLOOD_OXYGEN, (p[0] & 0xFF) + " %", (p[0] & 0xFF) > 0);
++                }
+                 break;
+             case R20Constants.REAL_UPLOAD_BLOOD_PRESS:
+                 if (p.length >= 3) {
+@@ -344,10 +473,20 @@
+                     LOG.info("R20 BP (0x0603): {}/{} mmHg @ {} bpm", sys, dia, hr);
+                     persistBp(System.currentTimeMillis(), sys, dia, hr);
+                     if (hr > 0) persistHr(System.currentTimeMillis(), hr);
++                    onMeasurementValue(R20Constants.MEASURE_BLOOD_PRESSURE, sys + "/" + dia + " mmHg", sys > 0 && dia > 0);
+                 }
+                 break;
+             case R20Constants.MEASUREMENT_COMPLETE:
+                 LOG.info("R20 measurement complete (0x040E), {} bytes", p.length);
++                if (currentMeasureType >= 0
++                        && !(currentMeasureType == R20Constants.MEASURE_HEART_RATE
++                             && System.currentTimeMillis() - currentMeasureStartMs < 20_000L
++                             && lastStdHr == 0)) {
++                    // Give the value frame a moment to arrive, then move on.
++                    // (HR: ignore an early "complete" before any value arrived.)
++                    handler.removeCallbacks(measureTimeoutRunnable);
++                    handler.postDelayed(measureTimeoutRunnable, 3_000L);
++                }
+                 if (LOG.isDebugEnabled()) {
+                     LOG.debug("R20 measurement complete raw: {}", GB.hexdump(p));
+                 }
+@@ -443,6 +582,9 @@
+         // Skip stale values — flag bits "sensor contact supported, not detected".
+         if ((flags & 0x06) == 0x04) return;
+         LOG.debug("R20 std HR: {} bpm (flags=0x{})", bpm, Integer.toHexString(flags));
++        if (bpm > 0 && currentMeasureType == R20Constants.MEASURE_HEART_RATE) {
++            lastStdHr = bpm;
++        }
+         persistHr(System.currentTimeMillis(), bpm);
+     }
+ 
+@@ -703,38 +845,18 @@
+         final java.util.concurrent.atomic.AtomicBoolean sportPersisted =
+                 new java.util.concurrent.atomic.AtomicBoolean(records.isEmpty());
+         final boolean persisted = records.isEmpty() || withDb((session, deviceId, userId) -> {
+-            BaseActivitySummaryDao summaryDao = session.getBaseActivitySummaryDao();
++            // R10M: store the 30-min buckets as step data (dashboard steps/distance)
++            // instead of one "Walking" workout per bucket.
++            final List<GenericMetricSample> batch = new ArrayList<>();
+             for (R20Packet.SportRecord r : records) {
+-                Date startTime = new Date(r.startTimeMs);
+-                Date endTime = new Date(r.endTimeMs);
+-                long existing = summaryDao.queryBuilder()
+-                        .where(BaseActivitySummaryDao.Properties.DeviceId.eq(deviceId),
+-                                BaseActivitySummaryDao.Properties.UserId.eq(userId),
+-                                BaseActivitySummaryDao.Properties.StartTime.eq(startTime),
+-                                BaseActivitySummaryDao.Properties.EndTime.eq(endTime))
+-                        .count();
+-                if (existing > 0) {
+-                    LOG.debug("R20 sport summary already persisted: {}..{}", r.startTimeMs, r.endTimeMs);
+-                    continue;
+-                }
+-
+-                BaseActivitySummary summary = new BaseActivitySummary();
+-                summary.setDeviceId(deviceId);
+-                summary.setUserId(userId);
+-                summary.setName(R20Packet.sportModeName(1));
+-                summary.setActivityKind(ActivityKind.WALKING.getCode());
+-                summary.setStartTime(startTime);
+-                summary.setEndTime(endTime);
+-
+-                ActivitySummaryData summaryData = new ActivitySummaryData();
+-                summaryData.add(ActivitySummaryEntries.ACTIVE_SECONDS, r.durationSec(), ActivitySummaryEntries.UNIT_SECONDS);
+-                summaryData.add(ActivitySummaryEntries.STEPS, r.steps, ActivitySummaryEntries.UNIT_STEPS);
+-                summaryData.add(ActivitySummaryEntries.DISTANCE_METERS, r.distanceMeters, ActivitySummaryEntries.UNIT_METERS);
+-                summaryData.add(ActivitySummaryEntries.CALORIES_BURNT, r.calorieKcal, ActivitySummaryEntries.UNIT_KCAL);
+-                summary.setSummaryData(summaryData.toString());
+-
+-                summaryDao.insert(summary);
++                long dur = Math.max(0, Math.min(9999, r.durationSec()));
++                long extra = (((long) Math.max(0, r.calorieKcal) * 100000L
++                        + Math.max(0, Math.min(99999, r.distanceMeters))) * 10000L) + dur;
++                batch.add(new GenericMetricSample(r.startTimeMs, deviceId, userId,
++                        MetricSample.Metric.GENERIC_STEPS_BUCKET.getDbId(),
++                        (double) Math.max(0, r.steps), extra));
+             }
++            new GenericMetricSampleProvider(getDevice(), session).addSamples(batch);
+         });
+         sportPersisted.set(persisted);
+         if (!records.isEmpty() && sportPersisted.get()) {
+@@ -849,6 +971,11 @@
+                 LOG.info("  Sleep {} -> {}: deep={}s light={}s rem={}s wake={}s ({} stages) score={}",
+                         s.startTimeMs, s.endTimeMs, s.deepSleepSec, s.lightSleepSec,
+                         s.remSleepSec, s.wakeDurationSec, s.stages.size(), score);
++                if (s.stages.isEmpty() && s.endTimeMs > s.startTimeMs) {
++                    // No stage records: store the whole session as light sleep so it still shows up.
++                    sleepStageBatch.add(new GenericSleepStageSample(s.startTimeMs, deviceId, userId,
++                            (int) ((s.endTimeMs - s.startTimeMs) / 1000L), ActivityKind.LIGHT_SLEEP.getCode()));
++                }
+                 for (R20Packet.SleepStage st : s.stages) {
+                     GenericSleepStageSample sample = new GenericSleepStageSample(
+                             st.startTimeMs, deviceId, userId, st.durationSec, mapSleepStage(st.type));
+@@ -1077,6 +1204,258 @@
+         });
+     }
+ 
++    // -------- Manual + scheduled measurements --------
++
++    /** Manual measurement from the device card / chart button. */
++    public void startManualMeasurement(int type) {
++        if (currentMeasureType >= 0) {
++            if (currentMeasureManual) {
++                showToast(R.string.r20_measure_busy);
++                return;
++            }
++            // A manual request wins over a running auto run.
++            measureQueue.clear();
++            finishCurrentMeasurement(null);
++        }
++        measureQueue.clear();
++        measureQueue.add(type);
++        startNextMeasurement(true);
++    }
++
++    private void runAutoMeasurements() {
++        if (!isAutoEnabled()) return;
++        if (getDevice() == null || !getDevice().isInitialized()) {
++            LOG.info("R20 auto-measure skipped: ring not connected");
++            return;
++        }
++        if (currentMeasureType >= 0 || !measureQueue.isEmpty()) {
++            LOG.info("R20 auto-measure skipped: measurement already running");
++            return;
++        }
++        if (getDevicePrefs().getBoolean(PREF_AUTO_MEASURE_HR, true)) measureQueue.add(R20Constants.MEASURE_HEART_RATE);
++        if (getDevicePrefs().getBoolean(PREF_AUTO_MEASURE_BP, true)) measureQueue.add(R20Constants.MEASURE_BLOOD_PRESSURE);
++        if (getDevicePrefs().getBoolean(PREF_AUTO_MEASURE_SPO2, true)) measureQueue.add(R20Constants.MEASURE_BLOOD_OXYGEN);
++        if (measureQueue.isEmpty()) return;
++        acquireMeasureWakeLock(measureQueue.size() * (MEASURE_TIMEOUT_MS + MEASURE_GAP_MS) + 30_000L);
++        startNextMeasurement(false);
++    }
++
++    private void startNextMeasurement(boolean manual) {
++        Integer next = measureQueue.poll();
++        if (next == null) {
++            currentMeasureType = -1;
++            releaseMeasureWakeLock();
++            return;
++        }
++        currentMeasureType = next;
++        currentMeasureManual = manual;
++        lastStdHr = 0;
++        currentMeasureStartMs = System.currentTimeMillis();
++        LOG.info("R20 start {} measurement type={}", manual ? "manual" : "auto", next);
++        try {
++            TransactionBuilder b = createTransactionBuilder("R20 measure " + next);
++            writePacket(b, R20Packet.enableHealthSensors(true));
++            writePacket(b, R20Packet.primeSensors());
++            writePacket(b, R20Packet.startMeasurement(next, true));
++            b.queue();
++            if (manual) showToast(R.string.r20_measure_started);
++        } catch (Exception e) {
++            LOG.warn("R20 start measurement failed", e);
++            currentMeasureType = -1;
++            measureQueue.clear();
++            releaseMeasureWakeLock();
++            return;
++        }
++        handler.removeCallbacks(measureTimeoutRunnable);
++        handler.postDelayed(measureTimeoutRunnable, MEASURE_TIMEOUT_MS);
++    }
++
++    private void onMeasurementValue(int type, String text, boolean valid) {
++        if (type != currentMeasureType || !valid) return;
++        finishCurrentMeasurement(text);
++    }
++
++    /** Stop the running measurement; {@code result} null means timeout. */
++    private void finishCurrentMeasurement(String result) {
++        int type = currentMeasureType;
++        if (type < 0) return;
++        handler.removeCallbacks(measureTimeoutRunnable);
++        boolean manual = currentMeasureManual;
++        if (result == null && type == R20Constants.MEASURE_HEART_RATE && lastStdHr > 0) {
++            result = lastStdHr + " bpm";
++        }
++        currentMeasureType = -1;
++        flushHrBufferNow();
++        try {
++            TransactionBuilder b = createTransactionBuilder("R20 measure stop " + type);
++            writePacket(b, R20Packet.startMeasurement(type, false));
++            b.queue();
++        } catch (Exception e) {
++            LOG.warn("R20 stop measurement failed", e);
++        }
++        LOG.info("R20 measurement type={} finished: {}", type, result != null ? result : "no value");
++        if (manual) {
++            if (result != null) {
++                showToast(getContext().getString(R.string.r20_measure_result, result));
++            } else {
++                showToast(R.string.r20_measure_no_value);
++            }
++        }
++        if (!measureQueue.isEmpty()) {
++            handler.postDelayed(() -> startNextMeasurement(manual), MEASURE_GAP_MS);
++        } else {
++            releaseMeasureWakeLock();
++            scheduleNewDataSignal();
++        }
++    }
++
++    /** Write buffered HR samples right away so a measurement shows up immediately. */
++    private void flushHrBufferNow() {
++        List<GenericHeartRateSample> tail = null;
++        synchronized (hrBufferLock) {
++            if (!hrBuffer.isEmpty()) {
++                tail = new ArrayList<>(hrBuffer);
++                hrBuffer.clear();
++                hrBufferLastFlushMs = System.currentTimeMillis();
++            }
++        }
++        if (tail != null) {
++            try {
++                flushHrBuffer(tail);
++            } catch (Exception e) {
++                LOG.warn("R20 HR buffer flush failed", e);
++            }
++        }
++    }
++
++    private void showToast(int resId) {
++        showToast(getContext().getString(resId));
++    }
++
++    private void showToast(String text) {
++        handler.post(() -> GB.toast(getContext(), text, Toast.LENGTH_SHORT, GB.INFO));
++    }
++
++    private boolean isAutoEnabled() {
++        return getDevicePrefs().getBoolean(PREF_AUTO_MEASURE_ENABLED, true);
++    }
++
++    private int getAutoIntervalMinutes() {
++        int min;
++        try {
++            min = Integer.parseInt(getDevicePrefs().getString(PREF_AUTO_MEASURE_INTERVAL, DEFAULT_AUTO_INTERVAL_MIN));
++        } catch (Exception e) {
++            min = 30;
++        }
++        return Math.max(5, Math.min(24 * 60, min));
++    }
++
++    private PendingIntent autoMeasurePendingIntent() {
++        Intent intent = new Intent(ACTION_AUTO_MEASURE);
++        intent.setPackage(getContext().getPackageName());
++        intent.putExtra(EXTRA_ADDRESS, getDevice().getAddress());
++        int flags = PendingIntent.FLAG_UPDATE_CURRENT
++                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
++        return PendingIntent.getBroadcast(getContext(),
++                ("r20auto" + getDevice().getAddress()).hashCode(), intent, flags);
++    }
++
++    private void cancelAutoMeasureAlarm() {
++        AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
++        if (am != null && getDevice() != null) am.cancel(autoMeasurePendingIntent());
++    }
++
++    /** Next run aligned to the clock (e.g. :00 / :30 for 30 min). */
++    static long nextAlignedRun(long nowMs, int intervalMin) {
++        java.util.Calendar c = java.util.Calendar.getInstance();
++        c.setTimeInMillis(nowMs);
++        c.set(java.util.Calendar.SECOND, 0);
++        c.set(java.util.Calendar.MILLISECOND, 0);
++        int minuteOfDay = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
++        int next = (minuteOfDay / intervalMin + 1) * intervalMin;
++        c.set(java.util.Calendar.HOUR_OF_DAY, 0);
++        c.set(java.util.Calendar.MINUTE, 0);
++        c.add(java.util.Calendar.MINUTE, next);
++        return c.getTimeInMillis();
++    }
++
++    private void scheduleNextAutoMeasure() {
++        try {
++            if (getDevice() == null) return;
++            if (!autoReceiverRegistered) {
++                ContextCompat.registerReceiver(getContext(), autoMeasureReceiver,
++                        new IntentFilter(ACTION_AUTO_MEASURE), ContextCompat.RECEIVER_NOT_EXPORTED);
++                autoReceiverRegistered = true;
++            }
++            cancelAutoMeasureAlarm();
++            if (!isAutoEnabled()) {
++                LOG.info("R20 auto-measure disabled");
++                return;
++            }
++            int interval = getAutoIntervalMinutes();
++            long when = nextAlignedRun(System.currentTimeMillis(), interval);
++            if (getDevicePrefs().getBoolean(PREF_AUTO_MEASURE_WINDOW, false)) {
++                int start = minutesOfDay(getDevicePrefs().getString(PREF_AUTO_MEASURE_START, "06:00"), 6 * 60);
++                int end = minutesOfDay(getDevicePrefs().getString(PREF_AUTO_MEASURE_END, "22:00"), 22 * 60);
++                int guard = 0;
++                while (!inWindow(when, start, end) && guard++ < 24 * 60 / interval + 2) {
++                    when = nextAlignedRun(when, interval);
++                }
++            }
++            AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
++            if (am == null) return;
++            PendingIntent pi = autoMeasurePendingIntent();
++            boolean exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms();
++            if (exact) {
++                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
++            } else {
++                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
++            }
++            LOG.info("R20 next auto-measure at {} (interval {} min, exact={})", new Date(when), interval, exact);
++        } catch (Exception e) {
++            LOG.warn("R20 scheduling auto-measure failed", e);
++        }
++    }
++
++    static int minutesOfDay(String hhmm, int fallback) {
++        try {
++            String[] parts = hhmm.trim().split(":");
++            return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
++        } catch (Exception e) {
++            return fallback;
++        }
++    }
++
++    /** Inclusive start, inclusive end; supports windows across midnight. */
++    static boolean inWindow(long timeMs, int startMin, int endMin) {
++        java.util.Calendar c = java.util.Calendar.getInstance();
++        c.setTimeInMillis(timeMs);
++        int m = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
++        if (startMin == endMin) return true;
++        if (startMin < endMin) return m >= startMin && m <= endMin;
++        return m >= startMin || m <= endMin;
++    }
++
++    private void acquireMeasureWakeLock(long timeoutMs) {
++        try {
++            if (measureWakeLock == null) {
++                PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
++                measureWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Gadgetbridge:R20AutoMeasure");
++                measureWakeLock.setReferenceCounted(false);
++            }
++            measureWakeLock.acquire(timeoutMs);
++        } catch (Exception e) {
++            LOG.warn("R20 wakelock acquire failed", e);
++        }
++    }
++
++    private void releaseMeasureWakeLock() {
++        try {
++            if (measureWakeLock != null && measureWakeLock.isHeld()) measureWakeLock.release();
++        } catch (Exception ignored) {
++        }
++    }
++
+     // -------- Public APIs --------
+ 
+     @Override
+@@ -1126,7 +1505,10 @@
+                 any = true;
+             }
+             if (any) {
++                // R10M: refresh battery level on every sync (device info carries battery %).
++                writePacket(b, R20Packet.getDeviceInfo());
+                 b.queue();
++                scheduleNewDataSignal();
+             } else {
+                 LOG.debug("R20 onFetchRecordedData: bitmask 0x{} matched no R20 categories",
+                         Integer.toHexString(dataTypes));
+@@ -1158,6 +1540,18 @@
+                 LOG.warn("R20 dispose: HR buffer snapshot failed", e);
+             }
+             handler.removeCallbacksAndMessages(null);
++            try {
++                cancelAutoMeasureAlarm();
++                if (autoReceiverRegistered) {
++                    getContext().unregisterReceiver(autoMeasureReceiver);
++                    autoReceiverRegistered = false;
++                }
++            } catch (Exception e) {
++                LOG.warn("R20 dispose: auto-measure cleanup failed", e);
++            }
++            measureQueue.clear();
++            currentMeasureType = -1;
++            releaseMeasureWakeLock();
+             super.dispose();
+             if (tail != null) {
+                 try {
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/ThemeColorUtil.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/ThemeColorUtil.java	2026-12-18 08:07:02.000000000 +0100
+@@ -0,0 +1,54 @@
++package nodomain.freeyourgadget.gadgetbridge.util;
++
++import android.app.Activity;
++import android.content.res.Resources;
++import android.util.TypedValue;
++
++import androidx.annotation.ColorInt;
++
++import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.R;
++
++/** R10M build: user-selectable main color (Einstellungen → Hauptfarbe). */
++public final class ThemeColorUtil {
++    public static final String PREF_KEY = "pref_key_theme_color";
++    public static final String DEFAULT = "gruen_kraeftig";
++
++    private ThemeColorUtil() {}
++
++    public static int overlayFor(String key) {
++        switch (key) {
++            case "gruen_kraeftig": return R.style.R10Color_gruen_kraeftig;
++            case "gruen": return R.style.R10Color_gruen;
++            case "dunkelgruen": return R.style.R10Color_dunkelgruen;
++            case "limette": return R.style.R10Color_limette;
++            case "tuerkis": return R.style.R10Color_tuerkis;
++            case "cyan": return R.style.R10Color_cyan;
++            case "blau": return R.style.R10Color_blau;
++            case "indigo": return R.style.R10Color_indigo;
++            case "lila": return R.style.R10Color_lila;
++            case "pink": return R.style.R10Color_pink;
++            case "rot": return R.style.R10Color_rot;
++            case "orangerot": return R.style.R10Color_orangerot;
++            case "orange": return R.style.R10Color_orange;
++            case "braun": return R.style.R10Color_braun;
++            case "grau": return R.style.R10Color_grau;
++            default: return R.style.R10Color_gruen_kraeftig;
++        }
++    }
++
++    /** Apply the chosen color on top of the (non-dynamic) base theme. */
++    public static void apply(Activity activity) {
++        if (GBApplication.areDynamicColorsEnabled()) return;
++        final String key = GBApplication.getPrefs().getString(PREF_KEY, DEFAULT);
++        activity.getTheme().applyStyle(overlayFor(key), true);
++    }
++
++    @ColorInt
++    public static int toolbarColor(Activity activity) {
++        final TypedValue tv = new TypedValue();
++        final Resources.Theme theme = activity.getTheme();
++        if (theme.resolveAttribute(R.attr.gbToolbarColor, tv, true)) return tv.data;
++        return activity.getResources().getColor(R.color.primarydark_light);
++    }
++}
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/healthconnect/syncers/HeartRateSync.kt	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/healthconnect/syncers/HeartRateSync.kt	2026-12-17 17:15:19.000000000 +0100
+@@ -78,74 +78,60 @@
+ 
+         LOG.info("Processing ${validHRSamples.size} valid heart rate samples for device '$deviceName' for slice $sliceStartBoundary to $sliceEndBoundary.")
+ 
++        // R10M fork (v14): one clean record per measurement cluster instead of long
++        // series. Samples are de-duplicated per second, clusters split at gaps > 2 min
++        // or day change, metadata is AUTO_RECORDED (not "actively recorded", which some
++        // consumers such as Samsung Health treat as workout HR) and every record gets a
++        // deterministic clientRecordId so a re-sync of an overlapping slice updates the
++        // existing record instead of creating overlapping duplicates.
+         val heartRateRecordList = mutableListOf<Record>()
+-        val currentHcSamples = mutableListOf<HeartRateRecord.Sample>()
+-        var previousSampleTimestamp: Instant? = null
+         var skippedCount = 0
+-
++        val bySecond = java.util.TreeMap<Long, Long>()
+         for (gbSample in validHRSamples) {
+-            val currentSampleTimestamp = Instant.ofEpochSecond(gbSample.timestamp.toLong())
+-
+-            // Use inclusive boundaries [sliceStart, sliceEnd] for the slice
+-            if (currentSampleTimestamp.isBefore(sliceStartBoundary) || currentSampleTimestamp.isAfter(sliceEndBoundary)) {
++            val ts = Instant.ofEpochSecond(gbSample.timestamp.toLong())
++            if (ts.isBefore(sliceStartBoundary) || ts.isAfter(sliceEndBoundary)) {
+                 skippedCount++
+                 continue
+             }
+-
+-            previousSampleTimestamp?.let { prevTs ->
+-                val newDay = ZonedDateTime.ofInstant(prevTs, offset).toLocalDate() != ZonedDateTime.ofInstant(currentSampleTimestamp, offset).toLocalDate()
+-                val gapTooLong = currentSampleTimestamp.epochSecond - prevTs.epochSecond > 15 * 60 // 15 min gap
+-                val samplesFull = currentHcSamples.size >= HealthConnectUtils.MAX_SAMPLES_PER_HEART_RATE_RECORD // Use a defined constant
+-
+-                if (newDay || gapTooLong || samplesFull) {
+-                    if (currentHcSamples.isNotEmpty()) {
+-                        val recordStartTime = currentHcSamples.first().time
+-                        var recordEndTime = currentHcSamples.last().time
+-                        
+-                        if (recordEndTime == recordStartTime) { // Ensure duration is positive for HC
+-                            recordEndTime = recordEndTime.plusSeconds(1)
+-                        }
+-
+-                        if (recordEndTime.isAfter(recordStartTime)) { // Should always be true after adjustment if currentHcSamples is not empty
+-                            LOG.debug(
+-                                "Creating HeartRateRecord for device '{}' from {} to {} with {} samples.",
+-                                deviceName,
+-                                recordStartTime,
+-                                recordEndTime,
+-                                currentHcSamples.size
+-                            )
+-                            heartRateRecordList.add(HeartRateRecord(recordStartTime, offset.rules.getOffset(recordStartTime), recordEndTime, offset.rules.getOffset(recordEndTime), ArrayList(currentHcSamples), metadata))
+-                        } else {
+-                             LOG.warn("Skipping HeartRateRecord for device '$deviceName' from $recordStartTime to $recordEndTime due to invalid duration even after adjustment.")
+-                        }
+-                    }
+-                    currentHcSamples.clear()
+-                }
+-            }
+-            currentHcSamples.add(HeartRateRecord.Sample(currentSampleTimestamp, gbSample.heartRate.toLong()))
+-            previousSampleTimestamp = currentSampleTimestamp
++            bySecond[ts.epochSecond] = gbSample.heartRate.toLong()
+         }
+ 
+-        if (currentHcSamples.isNotEmpty()) {
+-            val recordStartTime = currentHcSamples.first().time
+-            var recordEndTime = currentHcSamples.last().time
+-            if (recordEndTime == recordStartTime) { // Ensure duration is positive for HC
+-                recordEndTime = recordEndTime.plusSeconds(1)
++        val device = metadata.device
++        val deviceKey = gbDevice.address.replace(":", "").uppercase()
++        val clusters = mutableListOf<MutableList<HeartRateRecord.Sample>>()
++        var prev: Long? = null
++        for ((sec, bpm) in bySecond) {
++            val p = prev
++            val newDay = p != null && ZonedDateTime.ofInstant(Instant.ofEpochSecond(p), offset).toLocalDate() !=
++                    ZonedDateTime.ofInstant(Instant.ofEpochSecond(sec), offset).toLocalDate()
++            if (p == null || sec - p > 120 || newDay ||
++                clusters.last().size >= HealthConnectUtils.MAX_SAMPLES_PER_HEART_RATE_RECORD) {
++                clusters.add(mutableListOf())
+             }
++            clusters.last().add(HeartRateRecord.Sample(Instant.ofEpochSecond(sec), bpm))
++            prev = sec
++        }
+ 
+-            if (recordEndTime.isAfter(recordStartTime)) {
+-                LOG.debug(
+-                    "Creating final HeartRateRecord for device '{}' from {} to {} with {} samples.",
+-                    deviceName,
+-                    recordStartTime,
+-                    recordEndTime,
+-                    currentHcSamples.size
+-                )
+-                heartRateRecordList.add(HeartRateRecord(recordStartTime, offset.rules.getOffset(recordStartTime), recordEndTime, offset.rules.getOffset(recordEndTime), ArrayList(currentHcSamples), metadata))
++        var latest: Instant? = null
++        for (cluster in clusters) {
++            val recordStartTime = cluster.first().time
++            val recordEndTime = cluster.last().time.plusSeconds(1)
++            val clientId = "gb-hr-$deviceKey-${recordStartTime.epochSecond}"
++            val recMeta = if (device != null) {
++                Metadata.autoRecorded(device, clientId, recordEndTime.epochSecond)
+             } else {
+-                LOG.warn("Skipping final HeartRateRecord for device '$deviceName' from $recordStartTime to $recordEndTime due to invalid duration even after adjustment.")
++                metadata
+             }
++            heartRateRecordList.add(
++                HeartRateRecord(
++                    recordStartTime, offset.rules.getOffset(recordStartTime),
++                    recordEndTime, offset.rules.getOffset(recordEndTime),
++                    ArrayList(cluster), recMeta
++                )
++            )
++            latest = cluster.last().time
+         }
++        val previousSampleTimestamp = latest
+ 
+         if (heartRateRecordList.isEmpty()) {
+             LOG.info("No valid HeartRateRecord(s) created for device '$deviceName' for slice $sliceStartBoundary to $sliceEndBoundary after processing ${validHRSamples.size} samples.")
+--- a/app/src/main/res/drawable/side_nav_bar.xml	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/res/drawable/side_nav_bar.xml	2026-12-18 08:07:02.000000000 +0100
+@@ -2,8 +2,8 @@
+     android:shape="rectangle">
+     <gradient
+         android:angle="135"
+-        android:centerColor="@color/primary_light"
+-        android:endColor="@color/primary_dark"
+-        android:startColor="@color/primary_light"
++        android:centerColor="?attr/colorPrimary"
++        android:endColor="?attr/colorPrimaryDark"
++        android:startColor="?attr/colorPrimary"
+         android:type="linear" />
+ </shape>
+--- a/app/src/main/res/values/arrays.xml	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/res/values/arrays.xml	2026-12-18 10:33:08.000000000 +0100
+@@ -5403,6 +5403,8 @@
+         <item>@string/menuitem_stress_breakdown</item>
+         <item>@string/hrv</item>
+         <item>@string/blood_pressure</item>
++        <item>@string/menuitem_hr</item>
++        <item>@string/menuitem_spo2</item>
+         <item>@string/menuitem_pai</item>
+         <item>@string/menuitem_vo2_max</item>
+         <item>@string/vo2max_running</item>
+@@ -5425,6 +5427,8 @@
+         <item>stress_breakdown</item>
+         <item>hrv</item>
+         <item>bloodpressure</item>
++        <item>heartrate_latest</item>
++        <item>spo2_latest</item>
+         <item>pai</item>
+         <item>vo2max</item>
+         <item>vo2max_running</item>
+@@ -5444,6 +5448,8 @@
+         <item>stress_segmented</item>
+         <item>hrv</item>
+         <item>bloodpressure</item>
++        <item>heartrate_latest</item>
++        <item>spo2_latest</item>
+         <item>vo2max</item>
+         <item>calories_active</item>
+         <item>calories_segmented</item>
+@@ -5786,4 +5792,12 @@
+         <item>audio_card</item>
+         <item>aux</item>
+     </string-array>
+-</resources>
+\ No newline at end of file
++    <string-array name="r20_auto_measure_interval_values">
++        <item>10</item>
++        <item>15</item>
++        <item>30</item>
++        <item>60</item>
++        <item>120</item>
++        <item>240</item>
++    </string-array>
++</resources>
+--- a/app/src/main/res/values/colors.xml	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/res/values/colors.xml	2026-12-18 08:07:10.000000000 +0100
+@@ -1,10 +1,10 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="primary_light" type="color">#ff3d00</color>
+-    <color name="primarydark_light" type="color">#dd2c00</color>
++    <color name="primary_light" type="color">#2EB843</color>
++    <color name="primarydark_light" type="color">#1E9E33</color>
+ 
+-    <color name="primary_dark" type="color">#ff3d00</color>
+-    <color name="primarydark_dark" type="color">#dd2c00</color>
++    <color name="primary_dark" type="color">#2EB843</color>
++    <color name="primarydark_dark" type="color">#1E9E33</color>
+ 
+     <color name="accent" type="color">#0091ea</color>
+ 
+--- a/app/src/main/res/values/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/values/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- R10M-Anpassungen: eigene Texte (v19) -->
++<resources>
++    <string name="r20_measure_hr">Measure heart rate</string>
++    <string name="r20_measure_bp">Measure blood pressure</string>
++    <string name="r20_measure_spo2">Measure blood oxygen</string>
++    <string name="r20_measure_now">Measure now</string>
++    <string name="r20_measure_started">Measurement started – keep the ring still (up to 75 s)</string>
++    <string name="r20_measure_busy">A measurement is already running</string>
++    <string name="r20_measure_result">Measurement: %1$s</string>
++    <string name="r20_measure_no_value">Measurement finished – no value received</string>
++    <string name="r20_auto_measure_window_title">Only measure within a time window</string>
++    <string name="r20_auto_measure_window_summary">No measurements outside the start and end time (e.g. at night)</string>
++    <string name="r20_auto_measure_title">Measure automatically</string>
++    <string name="r20_auto_measure_summary">Gadgetbridge starts measurements on a schedule while the ring is connected</string>
++    <string name="pref_title_theme_color">Main color</string>
++    <string-array name="r20_auto_measure_interval">
++        <item>10 minutes (test)</item>
++        <item>15 minutes</item>
++        <item>30 minutes</item>
++        <item>60 minutes</item>
++        <item>2 hours</item>
++        <item>4 hours</item>
++    </string-array>
++    <string-array name="pref_theme_color_options">
++        <item>Green (vivid)</item>
++        <item>Green</item>
++        <item>Dark green</item>
++        <item>Lime</item>
++        <item>Turquoise</item>
++        <item>Cyan</item>
++        <item>Blue</item>
++        <item>Indigo</item>
++        <item>Purple</item>
++        <item>Pink</item>
++        <item>Red</item>
++        <item>Orange-red (original)</item>
++        <item>Orange</item>
++        <item>Brown</item>
++        <item>Blue grey</item>
++    </string-array>
++    <string name="r10_log_title">History</string>
++    <string name="r10_log_empty">No measurements on this day</string>
++    <string name="r10_log_status_normal">Normal</string>
++    <string name="r10_log_status_low">Low</string>
++    <string name="r10_log_status_high">High</string>
++    <string name="r10_log_status_very_low">Very low</string>
++</resources>
+--- a/app/src/main/res/values/r10_theme_colors.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/values/r10_theme_colors.xml	2026-12-18 10:33:08.000000000 +0100
+@@ -0,0 +1,96 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string-array name="pref_theme_color_values" translatable="false">
++        <item>gruen_kraeftig</item>
++        <item>gruen</item>
++        <item>dunkelgruen</item>
++        <item>limette</item>
++        <item>tuerkis</item>
++        <item>cyan</item>
++        <item>blau</item>
++        <item>indigo</item>
++        <item>lila</item>
++        <item>pink</item>
++        <item>rot</item>
++        <item>orangerot</item>
++        <item>orange</item>
++        <item>braun</item>
++        <item>grau</item>
++    </string-array>
++    <style name="R10Color_gruen_kraeftig">
++        <item name="colorPrimary">#2EB843</item>
++        <item name="colorPrimaryDark">#1E9E33</item>
++        <item name="gbToolbarColor">#2EB843</item>
++    </style>
++    <style name="R10Color_gruen">
++        <item name="colorPrimary">#43A047</item>
++        <item name="colorPrimaryDark">#2E7D32</item>
++        <item name="gbToolbarColor">#43A047</item>
++    </style>
++    <style name="R10Color_dunkelgruen">
++        <item name="colorPrimary">#2E7D32</item>
++        <item name="colorPrimaryDark">#1B5E20</item>
++        <item name="gbToolbarColor">#2E7D32</item>
++    </style>
++    <style name="R10Color_limette">
++        <item name="colorPrimary">#7CB342</item>
++        <item name="colorPrimaryDark">#558B2F</item>
++        <item name="gbToolbarColor">#7CB342</item>
++    </style>
++    <style name="R10Color_tuerkis">
++        <item name="colorPrimary">#00A896</item>
++        <item name="colorPrimaryDark">#00897B</item>
++        <item name="gbToolbarColor">#00A896</item>
++    </style>
++    <style name="R10Color_cyan">
++        <item name="colorPrimary">#00ACC1</item>
++        <item name="colorPrimaryDark">#00838F</item>
++        <item name="gbToolbarColor">#00ACC1</item>
++    </style>
++    <style name="R10Color_blau">
++        <item name="colorPrimary">#1E88E5</item>
++        <item name="colorPrimaryDark">#1565C0</item>
++        <item name="gbToolbarColor">#1E88E5</item>
++    </style>
++    <style name="R10Color_indigo">
++        <item name="colorPrimary">#3F51B5</item>
++        <item name="colorPrimaryDark">#303F9F</item>
++        <item name="gbToolbarColor">#3F51B5</item>
++    </style>
++    <style name="R10Color_lila">
++        <item name="colorPrimary">#8E24AA</item>
++        <item name="colorPrimaryDark">#6A1B9A</item>
++        <item name="gbToolbarColor">#8E24AA</item>
++    </style>
++    <style name="R10Color_pink">
++        <item name="colorPrimary">#D81B60</item>
++        <item name="colorPrimaryDark">#AD1457</item>
++        <item name="gbToolbarColor">#D81B60</item>
++    </style>
++    <style name="R10Color_rot">
++        <item name="colorPrimary">#E53935</item>
++        <item name="colorPrimaryDark">#C62828</item>
++        <item name="gbToolbarColor">#E53935</item>
++    </style>
++    <style name="R10Color_orangerot">
++        <item name="colorPrimary">#FF3D00</item>
++        <item name="colorPrimaryDark">#DD2C00</item>
++        <item name="gbToolbarColor">#FF3D00</item>
++    </style>
++    <style name="R10Color_orange">
++        <item name="colorPrimary">#FB8C00</item>
++        <item name="colorPrimaryDark">#EF6C00</item>
++        <item name="gbToolbarColor">#FB8C00</item>
++    </style>
++    <style name="R10Color_braun">
++        <item name="colorPrimary">#6D4C41</item>
++        <item name="colorPrimaryDark">#4E342E</item>
++        <item name="gbToolbarColor">#6D4C41</item>
++    </style>
++    <style name="R10Color_grau">
++        <item name="colorPrimary">#546E7A</item>
++        <item name="colorPrimaryDark">#37474F</item>
++        <item name="gbToolbarColor">#546E7A</item>
++    </style>
++    <attr name="gbToolbarColor" format="color" />
++</resources>
+--- a/app/src/main/res/values/styles.xml	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/res/values/styles.xml	2026-12-18 08:07:02.000000000 +0100
+@@ -23,6 +23,7 @@
+         <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
+ 
+         <item name="drawer_header_color">?attr/colorPrimaryDark</item>
++        <item name="gbToolbarColor">@color/primary_light</item>
+         <item name="drawer_title_color">@android:color/white</item>
+         <item name="cardview_background_color">@color/cardview_light_background</item>
+         <item name="actionmenu_icon_color">@android:color/white</item>
+@@ -70,6 +71,7 @@
+         <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
+ 
+         <item name="drawer_header_color">?attr/colorPrimaryDark</item>
++        <item name="gbToolbarColor">@color/primary_light</item>
+         <item name="drawer_title_color">@android:color/white</item>
+         <item name="cardview_background_color">@color/cardview_dark_background</item>
+         <item name="actionmenu_icon_color">@android:color/white</item>
+@@ -182,7 +184,7 @@
+     <!-- action bar styles -->
+     <style name="GadgetbridgeTheme.RedActionBar" parent="Widget.Material3.ActionBar.Solid">
+         <item name="titleTextStyle">@style/GadgetbridgeTheme.ActionBarTitleStyle</item>
+-        <item name="background">@color/primarydark_dark</item>
++        <item name="background">?attr/gbToolbarColor</item>
+     </style>
+     <style name="GadgetbridgeThemeDynamic.ActionBar" parent="Widget.Material3.ActionBar.Solid">
+         <item name="background">?attr/colorSurface</item>
+@@ -199,7 +201,7 @@
+         <item name="tint">@android:color/white</item>
+     </style>
+     <style name="GadgetbridgeTheme.ActionMode" parent="Widget.AppCompat.ActionMode">
+-        <item name="background">@color/primary_light</item>
++        <item name="background">?attr/colorPrimary</item>
+         <item name="titleTextStyle">@style/GadgetbridgeTheme.ActionBarTitleStyle</item>
+         <item name="subtitleTextStyle">@style/GadgetbridgeTheme.ActionBarTitleStyle</item>
+         <item name="android:theme">@style/GadgetbridgeTheme.ActionModeOverlay</item>
+--- a/app/src/main/res/values-de/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/values-de/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- R10M-Anpassungen: eigene Texte (v19) -->
++<resources>
++    <string name="r20_measure_hr">Puls messen</string>
++    <string name="r20_measure_bp">Blutdruck messen</string>
++    <string name="r20_measure_spo2">Blutsauerstoff messen</string>
++    <string name="r20_measure_now">Jetzt messen</string>
++    <string name="r20_measure_started">Messung gestartet – Ring ruhig halten (bis 75 s)</string>
++    <string name="r20_measure_busy">Es läuft bereits eine Messung</string>
++    <string name="r20_measure_result">Messung: %1$s</string>
++    <string name="r20_measure_no_value">Messung beendet – kein Wert erhalten</string>
++    <string name="r20_auto_measure_window_title">Nur in einem Zeitfenster messen</string>
++    <string name="r20_auto_measure_window_summary">Ausserhalb von Startzeit bis Endzeit wird nicht gemessen (z. B. nachts)</string>
++    <string name="r20_auto_measure_title">Automatisch messen</string>
++    <string name="r20_auto_measure_summary">Gadgetbridge startet Messungen nach Zeitplan, solange der Ring verbunden ist</string>
++    <string name="pref_title_theme_color">Hauptfarbe</string>
++    <string-array name="r20_auto_measure_interval">
++        <item>10 Minuten (Test)</item>
++        <item>15 Minuten</item>
++        <item>30 Minuten</item>
++        <item>60 Minuten</item>
++        <item>2 Stunden</item>
++        <item>4 Stunden</item>
++    </string-array>
++    <string-array name="pref_theme_color_options">
++        <item>Grün (kräftig)</item>
++        <item>Grün</item>
++        <item>Dunkelgrün</item>
++        <item>Limette</item>
++        <item>Türkis</item>
++        <item>Cyan</item>
++        <item>Blau</item>
++        <item>Indigo</item>
++        <item>Lila</item>
++        <item>Pink</item>
++        <item>Rot</item>
++        <item>Orangerot (Original)</item>
++        <item>Orange</item>
++        <item>Braun</item>
++        <item>Blaugrau</item>
++    </string-array>
++    <string name="r10_log_title">Verlauf</string>
++    <string name="r10_log_empty">Keine Messungen an diesem Tag</string>
++    <string name="r10_log_status_normal">Normal</string>
++    <string name="r10_log_status_low">Niedrig</string>
++    <string name="r10_log_status_high">Hoch</string>
++    <string name="r10_log_status_very_low">Sehr niedrig</string>
++</resources>
+--- a/app/src/main/res/values-fr/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/values-fr/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- R10M-Anpassungen: eigene Texte (v19) -->
++<resources>
++    <string name="r20_measure_hr">Mesurer le pouls</string>
++    <string name="r20_measure_bp">Mesurer la tension artérielle</string>
++    <string name="r20_measure_spo2">Mesurer l\'oxygène sanguin</string>
++    <string name="r20_measure_now">Mesurer maintenant</string>
++    <string name="r20_measure_started">Mesure lancée – garder la bague immobile (jusqu\'à 75 s)</string>
++    <string name="r20_measure_busy">Une mesure est déjà en cours</string>
++    <string name="r20_measure_result">Mesure : %1$s</string>
++    <string name="r20_measure_no_value">Mesure terminée – aucune valeur reçue</string>
++    <string name="r20_auto_measure_window_title">Mesurer seulement dans une plage horaire</string>
++    <string name="r20_auto_measure_window_summary">Aucune mesure en dehors de l\'heure de début et de fin (p. ex. la nuit)</string>
++    <string name="r20_auto_measure_title">Mesurer automatiquement</string>
++    <string name="r20_auto_measure_summary">Gadgetbridge lance des mesures selon un horaire tant que la bague est connectée</string>
++    <string name="pref_title_theme_color">Couleur principale</string>
++    <string-array name="r20_auto_measure_interval">
++        <item>10 minutes (test)</item>
++        <item>15 minutes</item>
++        <item>30 minutes</item>
++        <item>60 minutes</item>
++        <item>2 heures</item>
++        <item>4 heures</item>
++    </string-array>
++    <string-array name="pref_theme_color_options">
++        <item>Vert (vif)</item>
++        <item>Vert</item>
++        <item>Vert foncé</item>
++        <item>Citron vert</item>
++        <item>Turquoise</item>
++        <item>Cyan</item>
++        <item>Bleu</item>
++        <item>Indigo</item>
++        <item>Violet</item>
++        <item>Rose</item>
++        <item>Rouge</item>
++        <item>Rouge orangé (original)</item>
++        <item>Orange</item>
++        <item>Brun</item>
++        <item>Gris bleu</item>
++    </string-array>
++    <string name="r10_log_title">Historique</string>
++    <string name="r10_log_empty">Aucune mesure ce jour-là</string>
++    <string name="r10_log_status_normal">Normal</string>
++    <string name="r10_log_status_low">Bas</string>
++    <string name="r10_log_status_high">Élevé</string>
++    <string name="r10_log_status_very_low">Très bas</string>
++</resources>
+--- a/app/src/main/res/values-it/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/values-it/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- R10M-Anpassungen: eigene Texte (v19) -->
++<resources>
++    <string name="r20_measure_hr">Misura il polso</string>
++    <string name="r20_measure_bp">Misura la pressione sanguigna</string>
++    <string name="r20_measure_spo2">Misura l\'ossigeno nel sangue</string>
++    <string name="r20_measure_now">Misura ora</string>
++    <string name="r20_measure_started">Misurazione avviata – tieni fermo l\'anello (fino a 75 s)</string>
++    <string name="r20_measure_busy">È già in corso una misurazione</string>
++    <string name="r20_measure_result">Misurazione: %1$s</string>
++    <string name="r20_measure_no_value">Misurazione terminata – nessun valore ricevuto</string>
++    <string name="r20_auto_measure_window_title">Misura solo in una fascia oraria</string>
++    <string name="r20_auto_measure_window_summary">Nessuna misurazione al di fuori dell\'orario di inizio e fine (ad es. di notte)</string>
++    <string name="r20_auto_measure_title">Misura automaticamente</string>
++    <string name="r20_auto_measure_summary">Gadgetbridge avvia misurazioni programmate finché l\'anello è connesso</string>
++    <string name="pref_title_theme_color">Colore principale</string>
++    <string-array name="r20_auto_measure_interval">
++        <item>10 minuti (test)</item>
++        <item>15 minuti</item>
++        <item>30 minuti</item>
++        <item>60 minuti</item>
++        <item>2 ore</item>
++        <item>4 ore</item>
++    </string-array>
++    <string-array name="pref_theme_color_options">
++        <item>Verde (vivace)</item>
++        <item>Verde</item>
++        <item>Verde scuro</item>
++        <item>Lime</item>
++        <item>Turchese</item>
++        <item>Ciano</item>
++        <item>Blu</item>
++        <item>Indaco</item>
++        <item>Viola</item>
++        <item>Rosa</item>
++        <item>Rosso</item>
++        <item>Rosso arancio (originale)</item>
++        <item>Arancione</item>
++        <item>Marrone</item>
++        <item>Grigio blu</item>
++    </string-array>
++    <string name="r10_log_title">Registro</string>
++    <string name="r10_log_empty">Nessuna misurazione in questo giorno</string>
++    <string name="r10_log_status_normal">Normale</string>
++    <string name="r10_log_status_low">Basso</string>
++    <string name="r10_log_status_high">Alto</string>
++    <string name="r10_log_status_very_low">Molto basso</string>
++</resources>
+--- a/app/src/main/res/xml/devicesettings_r20_auto_measure.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/xml/devicesettings_r20_auto_measure.xml	2026-12-17 12:19:36.000000000 +0100
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto">
++    <PreferenceScreen
++        android:icon="@drawable/ic_heartrate"
++        android:key="pref_screen_r20_auto_measure"
++        android:persistent="false"
++        android:title="@string/r20_auto_measure_title">
++
++        <SwitchPreferenceCompat
++            android:defaultValue="true"
++            android:icon="@drawable/ic_heartrate"
++            android:key="r20_auto_measure_enabled"
++            android:layout="@layout/preference_checkbox"
++            android:summary="@string/r20_auto_measure_summary"
++            android:title="@string/r20_auto_measure_title" />
++
++        <ListPreference
++            android:defaultValue="30"
++            android:dependency="r20_auto_measure_enabled"
++            android:entries="@array/r20_auto_measure_interval"
++            android:entryValues="@array/r20_auto_measure_interval_values"
++            android:key="r20_auto_measure_interval"
++            app:useSimpleSummaryProvider="true"
++            android:title="@string/pref_title_time_interval" />
++
++        <CheckBoxPreference
++            android:defaultValue="true"
++            android:dependency="r20_auto_measure_enabled"
++            android:key="r20_auto_measure_hr"
++            android:layout="@layout/preference_checkbox"
++            android:title="@string/menuitem_hr" />
++
++        <CheckBoxPreference
++            android:defaultValue="true"
++            android:dependency="r20_auto_measure_enabled"
++            android:key="r20_auto_measure_bp"
++            android:layout="@layout/preference_checkbox"
++            android:title="@string/blood_pressure" />
++
++        <CheckBoxPreference
++            android:defaultValue="true"
++            android:dependency="r20_auto_measure_enabled"
++            android:key="r20_auto_measure_spo2"
++            android:layout="@layout/preference_checkbox"
++            android:title="@string/menuitem_spo2" />
++        <SwitchPreferenceCompat
++            android:defaultValue="false"
++            android:dependency="r20_auto_measure_enabled"
++            android:key="r20_auto_measure_window"
++            android:layout="@layout/preference_checkbox"
++            android:summary="@string/r20_auto_measure_window_summary"
++            android:title="@string/r20_auto_measure_window_title" />
++
++        <nodomain.freeyourgadget.gadgetbridge.util.XTimePreference
++            android:defaultValue="06:00"
++            android:dependency="r20_auto_measure_window"
++            android:key="r20_auto_measure_start"
++            android:title="@string/mi2_prefs_do_not_disturb_start" />
++
++        <nodomain.freeyourgadget.gadgetbridge.util.XTimePreference
++            android:defaultValue="22:00"
++            android:dependency="r20_auto_measure_window"
++            android:key="r20_auto_measure_end"
++            android:title="@string/mi2_prefs_do_not_disturb_end" />
++    </PreferenceScreen>
++</androidx.preference.PreferenceScreen>
+--- a/app/src/main/res/xml/preferences.xml	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/res/xml/preferences.xml	2026-12-18 08:07:02.000000000 +0100
+@@ -222,6 +222,15 @@
+             android:layout="@layout/preference_checkbox"
+             android:title="@string/pref_theme_black_background" />
+ 
++        <ListPreference
++            android:defaultValue="gruen_kraeftig"
++            android:entries="@array/pref_theme_color_options"
++            android:entryValues="@array/pref_theme_color_values"
++            android:icon="@drawable/ic_contrast"
++            android:key="pref_key_theme_color"
++            android:title="@string/pref_title_theme_color"
++            app:useSimpleSummaryProvider="true" />
++
+         <SwitchPreferenceCompat
+             android:defaultValue="false"
+             android:icon="@drawable/ic_visibility_lock"
