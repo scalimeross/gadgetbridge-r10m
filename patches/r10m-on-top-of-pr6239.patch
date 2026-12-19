@@ -1,3 +1,4 @@
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
 --- a/app/src/main/AndroidManifest.xml	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/AndroidManifest.xml	2026-12-17 16:06:01.000000000 +0100
 @@ -134,6 +134,7 @@
@@ -8,6 +9,7 @@
      <uses-permission android:name="android.permission.health.WRITE_STEPS_CADENCE" />
      <uses-permission android:name="android.permission.health.WRITE_CYCLING_PEDALING_CADENCE" />
      <uses-sdk tools:overrideLibrary="androidx.health.connect.client"/>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/AbstractGBActivity.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/AbstractGBActivity.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/AbstractGBActivity.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/AbstractGBActivity.java	2026-12-18 08:07:02.000000000 +0100
 @@ -113,6 +113,7 @@
@@ -18,6 +20,7 @@
          activity.setLanguage(GBApplication.getLanguage(), false);
      }
  
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/ControlCenterv2.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/ControlCenterv2.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/ControlCenterv2.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/ControlCenterv2.java	2026-12-18 08:07:02.000000000 +0100
 @@ -217,7 +217,7 @@
@@ -29,6 +32,7 @@
              toolbar.setTitleTextColor(getResources().getColor(android.R.color.white));
          }
  
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/DashboardFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/DashboardFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/DashboardFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/DashboardFragment.java	2026-12-17 11:54:36.000000000 +0100
 @@ -314,6 +314,16 @@
@@ -48,6 +52,7 @@
                      case "vo2max_running":
                          widget = DashboardVO2MaxRunningWidget.newInstance(dashboardData);
                          break;
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/SettingsActivity.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/SettingsActivity.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/SettingsActivity.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/SettingsActivity.java	2026-12-18 08:07:02.000000000 +0100
 @@ -441,6 +441,14 @@
@@ -65,6 +70,7 @@
              if (theme != null) {
                  theme.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                      @Override
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/AbstractCollectionFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/AbstractCollectionFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/AbstractCollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/AbstractCollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
 @@ -62,9 +62,52 @@
@@ -120,6 +126,7 @@
      @Override
      public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
          TabLayout tabLayout = view.findViewById(R.id.tab_layout);
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/ActivityChartsActivity.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/ActivityChartsActivity.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/ActivityChartsActivity.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/ActivityChartsActivity.java	2026-12-18 13:27:34.000000000 +0100
 @@ -177,6 +177,11 @@
@@ -156,6 +163,7 @@
      @Override
      public void enableSwipeRefresh(final boolean enable) {
          final boolean refreshOnSwipe = GBApplication.getPrefs().refreshOnSwipe();
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureChartFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureChartFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureChartFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureChartFragment.java	2026-12-18 11:43:09.000000000 +0100
 @@ -75,6 +75,8 @@
@@ -199,6 +207,7 @@
      }
  
      @Override
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureCollectionFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureCollectionFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureCollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/BloodPressureCollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
 @@ -40,4 +40,9 @@
@@ -213,6 +222,7 @@
 +        return nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_BP;
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRateCollectionFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRateCollectionFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRateCollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRateCollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
 @@ -39,4 +39,9 @@
@@ -225,6 +235,7 @@
 +        return nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_HR;
 +    }
  }
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRatePeriodFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRatePeriodFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRatePeriodFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/HeartRatePeriodFragment.java	2026-12-18 11:43:01.000000000 +0100
 @@ -73,6 +73,8 @@
@@ -265,6 +276,7 @@
      }
  
      private void setOneDayData(HeartRateData data, int endTs) {
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10MeasurementLog.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10MeasurementLog.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10MeasurementLog.java	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10MeasurementLog.java	2026-12-18 11:43:01.000000000 +0100
 @@ -0,0 +1,304 @@
@@ -572,6 +584,422 @@
 +        }
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10SleepAssessment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10SleepAssessment.java
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10SleepAssessment.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/R10SleepAssessment.java	2026-12-19 10:06:29.705290572 +0100
+@@ -0,0 +1,379 @@
++/*  R10M-Anpassung (v28): Schlafbeurteilung unter der Schlaf-Tagesansicht.
++    Wertet die Schlafphasen des Rings (Tief, Leicht, REM, Wach) einer Nacht aus,
++    vergleicht sie mit Richtwerten fuer Erwachsene und mit dem eigenen Schnitt der
++    vorherigen 7 Naechte.
++
++    This file is part of Gadgetbridge (AGPL-3.0-or-later). */
++package nodomain.freeyourgadget.gadgetbridge.activities.charts;
++
++import android.content.Context;
++import android.graphics.Color;
++import android.graphics.Typeface;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++
++import androidx.annotation.Nullable;
++
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import java.util.ArrayList;
++import java.util.Calendar;
++import java.util.List;
++import java.util.Locale;
++
++import nodomain.freeyourgadget.gadgetbridge.GBApplication;
++import nodomain.freeyourgadget.gadgetbridge.R;
++import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
++import nodomain.freeyourgadget.gadgetbridge.devices.GenericSleepStageSampleProvider;
++import nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSample;
++import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
++import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind;
++
++public final class R10SleepAssessment {
++    private static final Logger LOG = LoggerFactory.getLogger(R10SleepAssessment.class);
++    private static final String TAG_VIEW = "r10_sleep_assessment";
++
++    /** Luecken zwischen Phasen ab 2 Min zaehlen als wach (z. B. zwischen zwei Abschnitten). */
++    private static final long GAP_AWAKE_MS = 2 * 60_000L;
++    /** Groessere Luecken (Nickerchen am Tag) gehoeren nicht mehr zur Nacht. */
++    private static final long GAP_MAX_MS = 3 * 3600_000L;
++
++    private static final int GOOD = 0;
++    private static final int FAIR = 1;
++    private static final int POOR = 2;
++
++    private static final int COLOR_GOOD = Color.parseColor("#43A047");
++    private static final int COLOR_FAIR = Color.parseColor("#FB8C00");
++    private static final int COLOR_POOR = Color.parseColor("#E53935");
++
++    /** Werte einer Nacht, alles in Sekunden. */
++    public static final class Night {
++        long deep, light, rem, awake;
++        int wakeUps;
++        long startMs, endMs;
++
++        long sleep() {
++            return deep + light + rem;
++        }
++
++        int pct(long part) {
++            return sleep() > 0 ? (int) Math.round(part * 100.0 / sleep()) : 0;
++        }
++    }
++
++    public static final class Result {
++        final Night night;
++        @Nullable
++        final Night average; // Schnitt der vorherigen Naechte
++        final int averageCount;
++
++        Result(Night night, @Nullable Night average, int averageCount) {
++            this.night = night;
++            this.average = average;
++            this.averageCount = averageCount;
++        }
++    }
++
++    private R10SleepAssessment() {
++    }
++
++    // ---------------------------------------------------------------- Daten laden
++
++    /**
++     * @param dayEndSec Ende des angezeigten Tages (Sekunden). Die Nacht dieses Tages
++     *                  reicht von 12:00 am Vortag bis 12:00 an diesem Tag.
++     */
++    @Nullable
++    public static Result load(DBHandler db, GBDevice device, long dayEndSec) {
++        try {
++            final Calendar noon = Calendar.getInstance();
++            noon.setTimeInMillis((dayEndSec - 1) * 1000L);
++            noon.set(Calendar.HOUR_OF_DAY, 12);
++            noon.set(Calendar.MINUTE, 0);
++            noon.set(Calendar.SECOND, 0);
++            noon.set(Calendar.MILLISECOND, 0);
++            final long nightEnd = noon.getTimeInMillis();
++            final long day = 24 * 3600_000L;
++
++            final GenericSleepStageSampleProvider provider =
++                    new GenericSleepStageSampleProvider(device, db.getDaoSession());
++            final List<GenericSleepStageSample> all =
++                    provider.getAllSamples(nightEnd - 8 * day, nightEnd);
++
++            final Night night = computeNight(all, nightEnd - day, nightEnd);
++            if (night == null) return null;
++
++            final Night avg = new Night();
++            int count = 0;
++            for (int i = 1; i <= 7; i++) {
++                final Night n = computeNight(all, nightEnd - (i + 1) * day, nightEnd - i * day);
++                if (n == null || n.sleep() < 3600) continue; // nur richtige Naechte
++                avg.deep += n.deep;
++                avg.light += n.light;
++                avg.rem += n.rem;
++                avg.awake += n.awake;
++                avg.wakeUps += n.wakeUps;
++                count++;
++            }
++            if (count > 0) {
++                avg.deep /= count;
++                avg.light /= count;
++                avg.rem /= count;
++                avg.awake /= count;
++                avg.wakeUps = Math.round((float) avg.wakeUps / count);
++            }
++            return new Result(night, count > 0 ? avg : null, count);
++        } catch (Exception e) {
++            LOG.warn("R10 sleep assessment failed", e);
++            return null;
++        }
++    }
++
++    @Nullable
++    private static Night computeNight(List<GenericSleepStageSample> all, long fromMs, long toMs) {
++        final List<GenericSleepStageSample> stages = new ArrayList<>();
++        for (GenericSleepStageSample s : all) {
++            if (s.getTimestamp() >= fromMs && s.getTimestamp() < toMs) stages.add(s);
++        }
++        if (stages.isEmpty()) return null;
++        stages.sort((a, b) -> Long.compare(a.getTimestamp(), b.getTimestamp()));
++
++        final Night n = new Night();
++        n.startMs = stages.get(0).getTimestamp();
++        long prevEnd = -1;
++        boolean prevAwake = false;
++        for (GenericSleepStageSample s : stages) {
++            final long start = s.getTimestamp();
++            final long dur = Math.max(0, s.getDuration());
++            final ActivityKind kind = ActivityKind.fromCode(s.getStage());
++            // Luecke zum vorherigen Abschnitt = wach (z. B. zwischen zwei Schlafabschnitten)
++            if (prevEnd > 0) {
++                final long gap = start - prevEnd;
++                if (gap >= GAP_AWAKE_MS && gap <= GAP_MAX_MS) {
++                    n.awake += gap / 1000L;
++                    if (!prevAwake) n.wakeUps++;
++                    prevAwake = true;
++                }
++            }
++            if (kind == ActivityKind.DEEP_SLEEP) {
++                n.deep += dur;
++                prevAwake = false;
++            } else if (kind == ActivityKind.REM_SLEEP) {
++                n.rem += dur;
++                prevAwake = false;
++            } else if (kind == ActivityKind.LIGHT_SLEEP) {
++                n.light += dur;
++                prevAwake = false;
++            } else if (kind == ActivityKind.AWAKE_SLEEP) {
++                n.awake += dur;
++                if (!prevAwake && dur >= 60) n.wakeUps++;
++                prevAwake = dur >= 60 || prevAwake;
++            }
++            final long end = start + dur * 1000L;
++            if (end > prevEnd) prevEnd = end;
++        }
++        n.endMs = prevEnd;
++        return n.sleep() > 0 ? n : null;
++    }
++
++    // ---------------------------------------------------------------- Bewertung
++
++    /** Schlafdauer: 7–9 h empfohlen (Erwachsene). */
++    private static int rateDuration(long sec) {
++        final double h = sec / 3600.0;
++        if (h >= 7 && h <= 9.5) return GOOD;
++        if (h >= 6 && h <= 10.5) return FAIR;
++        return POOR;
++    }
++
++    /** Tiefschlaf: typisch 13–25 % des Schlafs. */
++    private static int rateDeep(int pct) {
++        if (pct >= 13) return GOOD;
++        if (pct >= 8) return FAIR;
++        return POOR;
++    }
++
++    /** REM: typisch 18–28 % des Schlafs. */
++    private static int rateRem(int pct) {
++        if (pct >= 18 && pct <= 30) return GOOD;
++        if (pct >= 12) return FAIR;
++        return POOR;
++    }
++
++    /** Wachzeit in der Nacht: unter 30 Min gut. */
++    private static int rateAwake(long sec) {
++        if (sec < 30 * 60) return GOOD;
++        if (sec <= 60 * 60) return FAIR;
++        return POOR;
++    }
++
++    /** Gesamtnote 0–100. */
++    private static int score(Night n) {
++        final double h = n.sleep() / 3600.0;
++        double dur;
++        if (h >= 7 && h <= 9) dur = 40;
++        else if (h < 7) dur = Math.max(0, 40 - (7 - h) * 15);
++        else dur = Math.max(20, 40 - (h - 9) * 10);
++        final int deepPct = n.pct(n.deep);
++        final double deep = Math.min(20, deepPct * 20.0 / 15.0);
++        final int remPct = n.pct(n.rem);
++        final double rem = remPct > 30 ? Math.max(10, 20 - (remPct - 30)) : Math.min(20, remPct * 20.0 / 20.0);
++        final double awakeMin = n.awake / 60.0;
++        final double awake = awakeMin <= 15 ? 20 : Math.max(0, 20 - (awakeMin - 15) / 3.0);
++        return (int) Math.round(Math.max(0, Math.min(100, dur + deep + rem + awake)));
++    }
++
++    // ---------------------------------------------------------------- Anzeige
++
++    /** Haengt die Beurteilung an den Container an (vorherige wird ersetzt). */
++    public static void render(ViewGroup container, @Nullable Result result) {
++        final View old = container.findViewWithTag(TAG_VIEW);
++        if (old != null) container.removeView(old);
++        if (result == null) return;
++        container.addView(build(container.getContext(), result));
++    }
++
++    private static View build(Context ctx, Result r) {
++        final float dp = ctx.getResources().getDisplayMetrics().density;
++        final int textColor = GBApplication.getTextColor(ctx);
++        final int secondary = GBApplication.getSecondaryTextColor(ctx);
++        final Night n = r.night;
++
++        final LinearLayout box = new LinearLayout(ctx);
++        box.setTag(TAG_VIEW);
++        box.setOrientation(LinearLayout.VERTICAL);
++        box.setPadding((int) (20 * dp), (int) (8 * dp), (int) (20 * dp), (int) (16 * dp));
++
++        // Kopf: Titel + Gesamtnote
++        final int score = score(n);
++        final int overall = score >= 75 ? GOOD : score >= 55 ? FAIR : POOR;
++        final LinearLayout head = new LinearLayout(ctx);
++        head.setOrientation(LinearLayout.HORIZONTAL);
++        head.setGravity(Gravity.CENTER_VERTICAL);
++        final TextView title = text(ctx, ctx.getString(R.string.r10_sleep_title), textColor, 20, false);
++        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++        final TextView scoreView = text(ctx, score + " · " + ctx.getString(overallText(overall)),
++                color(overall), 18, true);
++        head.addView(scoreView);
++        box.addView(head);
++
++        // Spaltenkoepfe
++        final LinearLayout cols = row(ctx, dp);
++        cols.addView(text(ctx, "", secondary, 13, false), weight(1.3f));
++        cols.addView(text(ctx, ctx.getString(R.string.r10_sleep_col_night), secondary, 13, false), weight(1f));
++        cols.addView(text(ctx, ctx.getString(R.string.r10_sleep_col_avg, r.averageCount), secondary, 13, false), weight(1f));
++        cols.addView(text(ctx, ctx.getString(R.string.r10_sleep_col_rating), secondary, 13, false), weight(1f));
++        box.addView(cols);
++
++        final Night a = r.average;
++        addLine(box, ctx, dp, R.string.r10_sleep_total, dur(n.sleep()),
++                a != null ? dur(a.sleep()) : "–", rateDuration(n.sleep()), R.string.r10_sleep_hint_total);
++        addLine(box, ctx, dp, R.string.r10_sleep_deep, dur(n.deep) + " (" + n.pct(n.deep) + " %)",
++                a != null ? a.pct(a.deep) + " %" : "–", rateDeep(n.pct(n.deep)), R.string.r10_sleep_hint_deep);
++        addLine(box, ctx, dp, R.string.r10_sleep_rem, dur(n.rem) + " (" + n.pct(n.rem) + " %)",
++                a != null ? a.pct(a.rem) + " %" : "–", rateRem(n.pct(n.rem)), R.string.r10_sleep_hint_rem);
++        addLine(box, ctx, dp, R.string.r10_sleep_light, dur(n.light) + " (" + n.pct(n.light) + " %)",
++                a != null ? a.pct(a.light) + " %" : "–", -1, 0);
++        addLine(box, ctx, dp, R.string.r10_sleep_awake, dur(n.awake) + " (" + n.wakeUps + "×)",
++                a != null ? dur(a.awake) : "–", rateAwake(n.awake), R.string.r10_sleep_hint_awake);
++
++        // Zusammenfassung in Worten
++        final TextView summary = text(ctx, summaryText(ctx, n, a), textColor, 15, false);
++        summary.setPadding(0, (int) (12 * dp), 0, 0);
++        box.addView(summary);
++
++        final TextView note = text(ctx, ctx.getString(R.string.r10_sleep_note), secondary, 12, false);
++        note.setPadding(0, (int) (10 * dp), 0, 0);
++        box.addView(note);
++        return box;
++    }
++
++    private static void addLine(LinearLayout box, Context ctx, float dp, int label, String value,
++                                String avg, int rating, int hint) {
++        final int textColor = GBApplication.getTextColor(ctx);
++        final int secondary = GBApplication.getSecondaryTextColor(ctx);
++        final LinearLayout line = row(ctx, dp);
++        final LinearLayout labelBox = new LinearLayout(ctx);
++        labelBox.setOrientation(LinearLayout.VERTICAL);
++        labelBox.addView(text(ctx, ctx.getString(label), textColor, 15, false));
++        if (hint != 0) labelBox.addView(text(ctx, ctx.getString(hint), secondary, 11, false));
++        line.addView(labelBox, weight(1.3f));
++        line.addView(text(ctx, value, textColor, 15, false), weight(1f));
++        line.addView(text(ctx, avg, secondary, 15, false), weight(1f));
++        final TextView rate = text(ctx, rating < 0 ? "" : ctx.getString(ratingText(rating)),
++                rating < 0 ? secondary : color(rating), 14, true);
++        line.addView(rate, weight(1f));
++        box.addView(line);
++    }
++
++    private static String summaryText(Context ctx, Night n, @Nullable Night a) {
++        final StringBuilder sb = new StringBuilder();
++        final int d = rateDuration(n.sleep());
++        sb.append(ctx.getString(d == GOOD ? R.string.r10_sleep_sum_dur_good
++                : n.sleep() < 7 * 3600 ? R.string.r10_sleep_sum_dur_short : R.string.r10_sleep_sum_dur_long,
++                dur(n.sleep())));
++        sb.append(' ');
++        final int deep = rateDeep(n.pct(n.deep));
++        sb.append(ctx.getString(deep == GOOD ? R.string.r10_sleep_sum_deep_good : R.string.r10_sleep_sum_deep_low));
++        sb.append(' ');
++        final int rem = rateRem(n.pct(n.rem));
++        sb.append(ctx.getString(rem == GOOD ? R.string.r10_sleep_sum_rem_good
++                : n.pct(n.rem) > 30 ? R.string.r10_sleep_sum_rem_high : R.string.r10_sleep_sum_rem_low));
++        if (rateAwake(n.awake) != GOOD) {
++            sb.append(' ').append(ctx.getString(R.string.r10_sleep_sum_awake, dur(n.awake), n.wakeUps));
++        }
++        if (a != null) {
++            final long diff = n.sleep() - a.sleep();
++            if (Math.abs(diff) >= 15 * 60) {
++                sb.append(' ').append(ctx.getString(diff > 0 ? R.string.r10_sleep_sum_more : R.string.r10_sleep_sum_less,
++                        dur(Math.abs(diff))));
++            } else {
++                sb.append(' ').append(ctx.getString(R.string.r10_sleep_sum_same));
++            }
++        }
++        return sb.toString();
++    }
++
++    private static String dur(long sec) {
++        final long min = Math.round(sec / 60.0);
++        return String.format(Locale.getDefault(), "%d:%02d h", min / 60, min % 60);
++    }
++
++    private static int ratingText(int r) {
++        return r == GOOD ? R.string.r10_sleep_rate_good : r == FAIR ? R.string.r10_sleep_rate_fair : R.string.r10_sleep_rate_poor;
++    }
++
++    private static int overallText(int r) {
++        return r == GOOD ? R.string.r10_sleep_overall_good : r == FAIR ? R.string.r10_sleep_overall_fair : R.string.r10_sleep_overall_poor;
++    }
++
++    private static int color(int r) {
++        return r == GOOD ? COLOR_GOOD : r == FAIR ? COLOR_FAIR : COLOR_POOR;
++    }
++
++    private static LinearLayout row(Context ctx, float dp) {
++        final LinearLayout l = new LinearLayout(ctx);
++        l.setOrientation(LinearLayout.HORIZONTAL);
++        l.setGravity(Gravity.CENTER_VERTICAL);
++        l.setPadding(0, (int) (8 * dp), 0, (int) (8 * dp));
++        return l;
++    }
++
++    private static LinearLayout.LayoutParams weight(float w) {
++        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w);
++    }
++
++    private static TextView text(Context ctx, String s, int color, int sp, boolean bold) {
++        final TextView t = new TextView(ctx);
++        t.setText(s);
++        t.setTextColor(color);
++        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
++        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
++        return t;
++    }
++}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/SleepDailyFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/SleepDailyFragment.java
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/SleepDailyFragment.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/SleepDailyFragment.java	2026-12-19 10:07:01.409509967 +0100
+@@ -90,6 +90,7 @@
+     protected static final Logger LOG = LoggerFactory.getLogger(SleepDailyFragment.class);
+ 
+     private FragmentSleepchartBinding binding;
++    private volatile R10SleepAssessment.Result r10Sleep;
+ 
+     Prefs prefs = GBApplication.getPrefs();
+     private final boolean CHARTS_SLEEP_RANGE_24H = prefs.getString("chart_sleep_range_mode", "18:00").equals("24h");
+@@ -159,6 +160,10 @@
+             );
+         }
+ 
++        r10Sleep = R10MeasurementLog.isR10(device)
++                ? R10SleepAssessment.load(db, device, getTSEnd())
++                : null;
++
+         final DeviceChartsProvider chartsProvider = device.getDeviceCoordinator().getChartsProvider();
+         final Map<String, ActivitySummarySimpleEntry> customStats = chartsProvider.getDailySleepStats(requireContext(), db, device, getTSStart(), getTSEnd());
+ 
+@@ -469,6 +474,9 @@
+         }
+ 
+         binding.sleepStatsContainer.addView(statsBuilder.build());
++        if (R10MeasurementLog.isR10(getChartsHost().getDevice())) {
++            R10SleepAssessment.render(binding.sleepStatsContainer, r10Sleep);
++        }
+ 
+         if (supportsHeartrate(getChartsHost().getDevice()) && SHOW_CHARTS_AVERAGE) {
+             if (mcd.getHeartRateAxisMax() != 0 || mcd.getHeartRateAxisMin() != 0) {
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2ChartFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2ChartFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2ChartFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2ChartFragment.java	2026-12-18 11:43:01.000000000 +0100
 @@ -70,6 +70,7 @@
@@ -606,6 +1034,7 @@
      }
  
      @Override
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2CollectionFragment.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2CollectionFragment.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2CollectionFragment.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/charts/Spo2CollectionFragment.java	2026-12-17 11:56:24.000000000 +0100
 @@ -39,5 +39,9 @@
@@ -619,6 +1048,7 @@
 +        return nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport.PREF_MANUAL_MEASURE_SPO2;
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/AbstractGaugeWidget.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/AbstractGaugeWidget.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/AbstractGaugeWidget.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/AbstractGaugeWidget.java	2026-12-17 12:14:50.000000000 +0100
 @@ -37,6 +37,7 @@
@@ -668,6 +1098,7 @@
      /**
       * Draw a simple gauge.
       *
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardBloodPressureWidget.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardBloodPressureWidget.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardBloodPressureWidget.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardBloodPressureWidget.java	2026-12-17 11:54:24.000000000 +0100
 @@ -84,6 +84,7 @@
@@ -688,6 +1119,7 @@
  
              // WHO classification: color and gauge position based on systolic/diastolic values
              final int color;
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardHeartRateWidget.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardHeartRateWidget.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardHeartRateWidget.java	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardHeartRateWidget.java	2026-12-17 11:54:24.000000000 +0100
 @@ -0,0 +1,97 @@
@@ -788,6 +1220,7 @@
 +        }
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardSpo2Widget.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardSpo2Widget.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardSpo2Widget.java	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/dashboard/DashboardSpo2Widget.java	2026-12-17 11:54:31.000000000 +0100
 @@ -0,0 +1,97 @@
@@ -888,6 +1321,7 @@
 +        }
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R10StepsActivitySampleProvider.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R10StepsActivitySampleProvider.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R10StepsActivitySampleProvider.java	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R10StepsActivitySampleProvider.java	2026-12-18 07:28:59.000000000 +0100
 @@ -0,0 +1,140 @@
@@ -1031,8 +1465,22 @@
 +        return base + (index < total % parts ? 1 : 0);
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Constants.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Constants.java
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Constants.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Constants.java	2026-12-19 07:56:06.467844120 +0100
+@@ -63,6 +63,9 @@
+     public static final int GET_REAL_BLOOD_OXYGEN     = 0x0211;
+     public static final int GET_POWER_STATISTICS      = 0x0225;
+ 
++    /** R10M (v22): blood-pressure calibration with a cuff reference value.
++     *  Payload: [systolic, diastolic] (mmHg, one byte each). Reply: 1-byte status, 0 = OK. */
++    public static final int APP_BLOOD_CALIBRATION     = 0x0303;
+     public static final int APP_CONTROL_REAL          = 0x0309;
+     public static final int APP_PRIME_SENSORS         = 0x030C;
+     public static final int APP_START_MEASUREMENT     = 0x032F;
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java	2026-06-12 22:12:08.000000000 +0200
-+++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java	2026-12-17 13:15:37.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20Coordinator.java	2026-12-19 07:56:06.485289425 +0100
 @@ -89,7 +89,7 @@
      @Override
      protected Pattern getSupportedDeviceName() {
@@ -1063,7 +1511,7 @@
      @Override public boolean supportsDataFetching(@NonNull GBDevice device)     { return true; }
      @Override public boolean supportsRealtimeData(@NonNull GBDevice device)     { return true; }
      @Override public boolean supportsHeartRateMeasurement(@NonNull GBDevice device) { return true; }
-@@ -258,8 +261,20 @@
+@@ -258,8 +261,26 @@
      @Override
      public DeviceSpecificSettings getDeviceSpecificSettings(final GBDevice device) {
          final DeviceSpecificSettings settings = new DeviceSpecificSettings();
@@ -1071,8 +1519,14 @@
 -                .add(R.xml.devicesettings_spo2);
 +        final java.util.List<Integer> health = settings.addRootScreen(DeviceSpecificSettingsScreen.HEALTH);
 +        health.add(R.xml.devicesettings_r20_auto_measure);
++        health.add(R.xml.devicesettings_r20_bp_calibration);
          return settings;
      }
++
++    @Override
++    public nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsCustomizer getDeviceSpecificSettingsCustomizer(final GBDevice device) {
++        return new R20SettingsCustomizer();
++    }
 +
 +    @Override
 +    public java.util.List<nodomain.freeyourgadget.gadgetbridge.devices.DeviceCardAction> getCustomActions() {
@@ -1086,6 +1540,7 @@
 +        return list;
 +    }
  }
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20MeasureCardAction.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20MeasureCardAction.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20MeasureCardAction.java	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20MeasureCardAction.java	2026-12-17 11:56:08.000000000 +0100
 @@ -0,0 +1,43 @@
@@ -1132,6 +1587,153 @@
 +        GBApplication.deviceService(device).onSendConfiguration(configKey);
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20SettingsCustomizer.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20SettingsCustomizer.java
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20SettingsCustomizer.java	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/r20/R20SettingsCustomizer.java	2026-12-19 07:57:00.343094980 +0100
+@@ -0,0 +1,142 @@
++/*  Copyright (C) 2026 The Gadgetbridge Project
++
++    This file is part of Gadgetbridge.
++
++    Gadgetbridge is free software: you can redistribute it and/or modify
++    it under the terms of the GNU Affero General Public License as published
++    by the Free Software Foundation, either version 3 of the License, or
++    (at your option) any later version.
++
++    Gadgetbridge is distributed in the hope that it will be useful,
++    but WITHOUT ANY WARRANTY; without even the implied warranty of
++    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++    GNU Affero General Public License for more details.
++
++    You should have received a copy of the GNU Affero General Public License
++    along with this program.  If not, see <https://www.gnu.org/licenses/>. */
++package nodomain.freeyourgadget.gadgetbridge.devices.r20;
++
++import android.os.Parcel;
++import android.text.InputType;
++import android.text.TextUtils;
++
++import androidx.preference.EditTextPreference;
++import androidx.preference.Preference;
++
++import java.util.Collections;
++import java.util.Set;
++
++import nodomain.freeyourgadget.gadgetbridge.R;
++import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsCustomizer;
++import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsHandler;
++import nodomain.freeyourgadget.gadgetbridge.service.devices.r20.R20DeviceSupport;
++import nodomain.freeyourgadget.gadgetbridge.util.Prefs;
++
++/**
++ * R10M fork (v22): wires the R20/R10M device settings to the driver.
++ * <ul>
++ *   <li>"Automatisch messen": changes are forwarded so the schedule is recalculated at once.</li>
++ *   <li>"Blutdruck-Kalibrierung": numeric fields for the cuff reference value and a
++ *       "Send to ring" entry that triggers {@code AppBloodCalibration} (0x0303).</li>
++ * </ul>
++ */
++public class R20SettingsCustomizer implements DeviceSpecificSettingsCustomizer {
++
++    private static final String[] AUTO_MEASURE_KEYS = {
++            R20DeviceSupport.PREF_AUTO_MEASURE_ENABLED,
++            R20DeviceSupport.PREF_AUTO_MEASURE_INTERVAL,
++            R20DeviceSupport.PREF_AUTO_MEASURE_HR,
++            R20DeviceSupport.PREF_AUTO_MEASURE_BP,
++            R20DeviceSupport.PREF_AUTO_MEASURE_SPO2,
++            R20DeviceSupport.PREF_AUTO_MEASURE_WINDOW,
++            R20DeviceSupport.PREF_AUTO_MEASURE_START,
++            R20DeviceSupport.PREF_AUTO_MEASURE_END,
++    };
++
++    @Override
++    public void customizeSettings(final DeviceSpecificSettingsHandler handler, final Prefs prefs, final String rootKey) {
++        for (final String key : AUTO_MEASURE_KEYS) {
++            handler.addPreferenceHandlerFor(key);
++        }
++
++        setupNumberField(handler, R20DeviceSupport.PREF_BP_CALIB_SYS);
++        setupNumberField(handler, R20DeviceSupport.PREF_BP_CALIB_DIA);
++
++        final Preference send = handler.findPreference(R20DeviceSupport.PREF_BP_CALIB_SEND);
++        if (send != null) {
++            updateSendSummary(handler, prefs, send);
++            send.setOnPreferenceClickListener(p -> {
++                if (handler.getDevice() == null || !handler.getDevice().isInitialized()) {
++                    android.widget.Toast.makeText(handler.getContext(),
++                            R.string.r10_bp_calib_not_connected, android.widget.Toast.LENGTH_LONG).show();
++                    return true;
++                }
++                handler.notifyPreferenceChanged(R20DeviceSupport.PREF_BP_CALIB_SEND);
++                return true;
++            });
++        }
++    }
++
++    private static void setupNumberField(final DeviceSpecificSettingsHandler handler, final String key) {
++        final EditTextPreference pref = handler.findPreference(key);
++        if (pref == null) {
++            return;
++        }
++        handler.setInputTypeFor(key, InputType.TYPE_CLASS_NUMBER);
++        pref.setSummaryProvider(p -> {
++            final String text = ((EditTextPreference) p).getText();
++            if (TextUtils.isEmpty(text)) {
++                return handler.getContext().getString(R.string.r10_bp_calib_not_set);
++            }
++            return text + " mmHg";
++        });
++    }
++
++    private static void updateSendSummary(final DeviceSpecificSettingsHandler handler, final Prefs prefs,
++                                          final Preference send) {
++        final String last = prefs.getString(R20DeviceSupport.PREF_BP_CALIB_LAST_INFO, "");
++        if (TextUtils.isEmpty(last)) {
++            send.setSummary(R.string.r10_bp_calib_send_summary);
++        } else {
++            send.setSummary(handler.getContext().getString(R.string.r10_bp_calib_last_sent, last));
++        }
++    }
++
++    @Override
++    public void onPreferenceChange(final Preference preference, final DeviceSpecificSettingsHandler handler) {
++        if (R20DeviceSupport.PREF_BP_CALIB_LAST_INFO.equals(preference.getKey())) {
++            return;
++        }
++        // Keep the "last sent" line fresh when the driver stored a new value.
++        final Preference send = handler.findPreference(R20DeviceSupport.PREF_BP_CALIB_SEND);
++        if (send != null && preference.getSharedPreferences() != null) {
++            updateSendSummary(handler, new Prefs(preference.getSharedPreferences()), send);
++        }
++    }
++
++    @Override
++    public Set<String> getPreferenceKeysWithSummary() {
++        return Collections.emptySet();
++    }
++
++    public static final Creator<R20SettingsCustomizer> CREATOR = new Creator<R20SettingsCustomizer>() {
++        @Override
++        public R20SettingsCustomizer createFromParcel(final Parcel in) {
++            return new R20SettingsCustomizer();
++        }
++
++        @Override
++        public R20SettingsCustomizer[] newArray(final int size) {
++            return new R20SettingsCustomizer[size];
++        }
++    };
++
++    @Override
++    public int describeContents() {
++        return 0;
++    }
++
++    @Override
++    public void writeToParcel(final Parcel dest, final int flags) {
++    }
++}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/model/MetricSample.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/model/MetricSample.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/model/MetricSample.java	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/model/MetricSample.java	2026-12-17 13:02:30.000000000 +0100
 @@ -127,6 +127,10 @@
@@ -1145,8 +1747,9 @@
          ;
  
          final public int dbId;
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java	2026-06-12 22:12:08.000000000 +0200
-+++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java	2026-12-18 07:28:59.000000000 +0100
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20DeviceSupport.java	2026-12-19 09:58:43.920070874 +0100
 @@ -18,7 +18,17 @@
  
  import android.bluetooth.BluetoothGatt;
@@ -1204,7 +1807,7 @@
  
      /** Tracks whether we've already attempted a stale-bond recovery this session
       *  to avoid spinning if the firmware persistently refuses our commands. */
-@@ -142,6 +177,54 @@
+@@ -142,6 +177,85 @@
          }
      };
  
@@ -1222,6 +1825,24 @@
 +    public static final String PREF_AUTO_MEASURE_START  = "r20_auto_measure_start";
 +    public static final String PREF_AUTO_MEASURE_END    = "r20_auto_measure_end";
 +    public static final String DEFAULT_AUTO_INTERVAL_MIN = "30";
++
++    // R10M (v22): blood-pressure calibration (cuff reference value), as in Smart Health.
++    public static final String PREF_BP_CALIB_SYS       = "r20_bp_calib_sys";
++    public static final String PREF_BP_CALIB_DIA       = "r20_bp_calib_dia";
++    public static final String PREF_BP_CALIB_SEND      = "r20_bp_calib_send";
++    /** "sys/dia" of the value last sent to the ring. */
++    public static final String PREF_BP_CALIB_SENT      = "r20_bp_calib_sent";
++    /** Human readable "120/80 mmHg · 19.12.2026 08:10" for the settings screen. */
++    public static final String PREF_BP_CALIB_LAST_INFO = "r20_bp_calib_last_info";
++    private static final long BP_CALIB_ACK_TIMEOUT_MS = 5_000L;
++    private String bpCalibPending;
++    private boolean bpCalibPendingManual;
++    private final Runnable bpCalibAckTimeout = () -> {
++        if (bpCalibPending != null) {
++            LOG.info("R20 BP calibration {}: no reply from ring, assuming accepted", bpCalibPending);
++            onBpCalibrationResult(true, false);
++        }
++    };
 +
 +    private static final String ACTION_AUTO_MEASURE =
 +            "nodomain.freeyourgadget.gadgetbridge.r20.AUTO_MEASURE";
@@ -1241,6 +1862,19 @@
 +
 +    private final Runnable measureTimeoutRunnable = () -> finishCurrentMeasurement(null);
 +
++    // v23: start supervision. The ring sometimes ignores a start command (no LED);
++    // without any sign of life we stop + restart once, then give up early.
++    /** v25: how long we wait for the ring to accept the start (032F reply 00) before
++     *  restarting it. BP and SpO2 run 20–60 s without any intermediate frame, so the
++     *  accepted start itself counts as "running" (v23/v24 wrongly restarted them after 15 s). */
++    private static final long MEASURE_WATCHDOG_MS = 6_000L;
++    private boolean awaitingStartReply = false;
++    /** Pause between a stop and the next start, so the ring is idle again. */
++    private static final long MEASURE_RESTART_GAP_MS = 1_500L;
++    private boolean measureActivitySeen = false;
++    private int measureStartRetries = 0;
++    private final Runnable measureWatchdogRunnable = this::onMeasureWatchdog;
++
 +    private final BroadcastReceiver autoMeasureReceiver = new BroadcastReceiver() {
 +        @Override
 +        public void onReceive(Context context, Intent intent) {
@@ -1259,10 +1893,20 @@
      public R20DeviceSupport() {
          super(LOG);
          addSupportedService(GattService.UUID_SERVICE_HEART_RATE);
-@@ -162,6 +245,12 @@
+@@ -162,6 +276,22 @@
      protected TransactionBuilder initializeDevice(final TransactionBuilder builder) {
          recoveryAttempted.set(false);
          builder.setDeviceState(GBDevice.State.INITIALIZING);
++        sleepBuffer.reset();
++        if (!getDevicePrefs().getBoolean(PREF_SLEEP_REASSEMBLY_MIGRATED, false)) {
++            // v26: re-read all sleep stored on the ring with the fixed (reassembling)
++            // parser, and remove the garbage sessions the old per-frame parser wrote.
++            getDevicePrefs().getPreferences().edit()
++                    .remove(HWM_SLEEP)
++                    .putBoolean(PREF_SLEEP_REASSEMBLY_MIGRATED, true)
++                    .apply();
++            cleanupImplausibleSleep();
++        }
 +        if (!getDevicePrefs().getBoolean("r20_steps_bucket_migrated", false)) {
 +            getDevicePrefs().getPreferences().edit()
 +                    .remove(HWM_SPORT)
@@ -1272,7 +1916,7 @@
  
          // Enable indications on the vendor write+indicate characteristic (BE94/0001)
          // and the vendor notify-only characteristic (BE94/0003).  The SDK enables
-@@ -177,7 +266,9 @@
+@@ -177,7 +307,9 @@
          // (the standard 0x2A37 stream returns a stale value with sensor-contact
          // flag = NO).
          writePacket(builder, R20Packet.settingTime());
@@ -1283,15 +1927,27 @@
          writePacket(builder, R20Packet.enableHealthSensors(true));
  
          // Initial info pulls.
-@@ -197,6 +288,7 @@
-         writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_ALL));
+@@ -190,13 +322,14 @@
+         // immediately on connect. The firmware samples autonomously between sessions;
+         // without this initial drain the user only sees data after a manual "sync now"
+         // from the device-detail screen.
+-        writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_HEART));
+-        writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_BLOOD));
+-        writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_SLEEP));
+-        writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_SPORT));
+-        writePacket(builder, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_ALL));
++        // v26: history is requested one type at a time (see startHistorySync).
++        historyQueue.clear();
++        currentHistoryReq = -1;
  
          builder.setDeviceState(GBDevice.State.INITIALIZED);
++        handler.postDelayed(() -> startHistorySync(ALL_HISTORY_TYPES), 1_500L);
 +        handler.postDelayed(this::scheduleNextAutoMeasure, 3_000L);
++        handler.postDelayed(this::sendBpCalibrationIfChanged, 5_000L);
          return builder;
      }
  
-@@ -261,8 +353,24 @@
+@@ -261,8 +394,28 @@
  
      @Override
      public void onSendConfiguration(final String config) {
@@ -1309,6 +1965,10 @@
 +            handler.post(() -> startManualMeasurement(R20Constants.MEASURE_BLOOD_OXYGEN));
 +            return;
 +        }
++        if (PREF_BP_CALIB_SEND.equals(config)) {
++            handler.post(() -> sendBpCalibration(true));
++            return;
++        }
 +        if (config != null && config.startsWith("r20_auto_measure_")) {
 +            handler.post(this::scheduleNextAutoMeasure);
 +            return;
@@ -1318,7 +1978,37 @@
              try {
                  TransactionBuilder b = createTransactionBuilder("R20 update SpO2 monitor pref");
                  applySpo2MonitoringPreferences(b);
-@@ -317,12 +425,27 @@
+@@ -291,6 +444,10 @@
+                 LOG.debug("R20 dropped malformed frame: {}", GB.hexdump(data));
+                 return true;
+             }
++            if (pkt.getDataType() == R20Constants.APP_BLOOD_CALIBRATION) {
++                handleBpCalibrationReply(pkt);
++                return true;
++            }
+             if (isRejection(pkt)) {
+                 triggerStaleBondRecovery(pkt);
+                 return true;
+@@ -305,9 +462,18 @@
+         return false;
+     }
+ 
++    /** Time of the last history frame (group 5); measurements wait until the transfer is quiet. */
++    private long lastHistoryFrameMs = 0L;
++    private static final long HISTORY_QUIET_MS = 2_500L;
++    private int historyWaitCount = 0;
++
+     private void handleVendor(R20Packet pkt) {
+         int dtype = pkt.getDataType();
+         byte[] p  = pkt.getPayload();
++        if ((dtype >> 8) == 0x05) {
++            lastHistoryFrameMs = System.currentTimeMillis();
++            if (dtype >= 0x0510 && dtype <= 0x051F) onHistoryDataFrame();
++        }
+         switch (dtype) {
+             case R20Constants.GET_DEVICE_NAME:
+                 LOG.info("R20 device name: {}", R20Packet.parseDeviceName(p));
+@@ -317,12 +483,27 @@
                  GBDeviceEventVersionInfo ev = new GBDeviceEventVersionInfo();
                  ev.fwVersion = fw;
                  evaluateGBDeviceEvent(ev);
@@ -1348,13 +2038,24 @@
                      GBDeviceEventBatteryInfo ev = new GBDeviceEventBatteryInfo();
                      ev.level = pct;
                      evaluateGBDeviceEvent(ev);
-@@ -333,10 +456,16 @@
-                 LOG.info("R20 current step count: {}", R20Packet.parseStepCount(p));
+@@ -330,52 +511,84 @@
+                 break;
+             }
+             case R20Constants.GET_NOW_STEP:
+-                LOG.info("R20 current step count: {}", R20Packet.parseStepCount(p));
++                if (p.length >= 8) {
++                    // v26: layout [0-2] steps, [3-4] kcal, [5-7] distance m (old log read the distance).
++                    LOG.info("R20 today on ring: {} steps, {} m, {} kcal",
++                            (p[0] & 0xFF) | ((p[1] & 0xFF) << 8) | ((p[2] & 0xFF) << 16),
++                            (p[5] & 0xFF) | ((p[6] & 0xFF) << 8) | ((p[7] & 0xFF) << 16),
++                            (p[3] & 0xFF) | ((p[4] & 0xFF) << 8));
++                }
                  break;
              case R20Constants.REAL_UPLOAD_HEART:
 -                if (p.length >= 1) persistHr(System.currentTimeMillis(), p[0] & 0xFF);
 +                if (p.length >= 1) {
 +                    persistHr(System.currentTimeMillis(), p[0] & 0xFF);
++                    if ((p[0] & 0xFF) > 0) markMeasureActivity("live HR");
 +                    onMeasurementValue(R20Constants.MEASURE_HEART_RATE, (p[0] & 0xFF) + " bpm", (p[0] & 0xFF) > 0);
 +                }
                  break;
@@ -1362,43 +2063,126 @@
 -                if (p.length >= 1) persistSpo2(System.currentTimeMillis(), p[0] & 0xFF);
 +                if (p.length >= 1) {
 +                    persistSpo2(System.currentTimeMillis(), p[0] & 0xFF);
++                    markMeasureActivity("live SpO2");
 +                    onMeasurementValue(R20Constants.MEASURE_BLOOD_OXYGEN, (p[0] & 0xFF) + " %", (p[0] & 0xFF) > 0);
 +                }
                  break;
              case R20Constants.REAL_UPLOAD_BLOOD_PRESS:
                  if (p.length >= 3) {
-@@ -344,10 +473,20 @@
+                     int sys = p[0] & 0xFF, dia = p[1] & 0xFF, hr = p[2] & 0xFF;
                      LOG.info("R20 BP (0x0603): {}/{} mmHg @ {} bpm", sys, dia, hr);
                      persistBp(System.currentTimeMillis(), sys, dia, hr);
++                    markMeasureActivity("live BP");
                      if (hr > 0) persistHr(System.currentTimeMillis(), hr);
 +                    onMeasurementValue(R20Constants.MEASURE_BLOOD_PRESSURE, sys + "/" + dia + " mmHg", sys > 0 && dia > 0);
                  }
                  break;
              case R20Constants.MEASUREMENT_COMPLETE:
-                 LOG.info("R20 measurement complete (0x040E), {} bytes", p.length);
-+                if (currentMeasureType >= 0
-+                        && !(currentMeasureType == R20Constants.MEASURE_HEART_RATE
-+                             && System.currentTimeMillis() - currentMeasureStartMs < 20_000L
-+                             && lastStdHr == 0)) {
-+                    // Give the value frame a moment to arrive, then move on.
-+                    // (HR: ignore an early "complete" before any value arrived.)
-+                    handler.removeCallbacks(measureTimeoutRunnable);
-+                    handler.postDelayed(measureTimeoutRunnable, 3_000L);
-+                }
-                 if (LOG.isDebugEnabled()) {
-                     LOG.debug("R20 measurement complete raw: {}", GB.hexdump(p));
+-                LOG.info("R20 measurement complete (0x040E), {} bytes", p.length);
+-                if (LOG.isDebugEnabled()) {
+-                    LOG.debug("R20 measurement complete raw: {}", GB.hexdump(p));
+-                }
++                handleMeasurementComplete(p);
++                break;
++            case R20Constants.APP_START_MEASUREMENT:
++                handleStartMeasurementReply(p);
+                 break;
+-            case R20Constants.HEALTH_STREAM_HEART:
+-                handleHrHistory(p);
++            case R20Constants.APP_PRIME_SENSORS:
++                LOG.info("R20 0x030C reply: {}", GB.hexdump(p));
+                 break;
+-            case R20Constants.HEALTH_STREAM_BLOOD:
+-                handleBpHistory(p);
++            case R20Constants.MEASUREMENT_STATUS:
++                LOG.info("R20 measurement status (0x0413): {}", GB.hexdump(p));
+                 break;
++            case R20Constants.HEALTH_STREAM_HEART: {
++                byte[] a = alignRecords(dtype, p, 6);
++                if (a.length > 0) handleHrHistory(a);
++                break;
++            }
++            case R20Constants.HEALTH_STREAM_BLOOD: {
++                byte[] a = alignRecords(dtype, p, 8);
++                if (a.length > 0) handleBpHistory(a);
++                break;
++            }
+             case R20Constants.HEALTH_STREAM_SLEEP:
+-                handleSleepHistory(p);
++                handleSleepFrame(p);
+                 break;
+-            case R20Constants.HEALTH_STREAM_ALL:
+-                handleAllHistory(p);
++            case R20Constants.HEALTH_STREAM_ALL: {
++                byte[] a = alignRecords(dtype, p, 20);
++                if (a.length > 0) handleAllHistory(a);
+                 break;
+-            case R20Constants.HEALTH_STREAM_SPORT:
+-                handleSportHistory(p);
++            }
++            case R20Constants.HEALTH_STREAM_SPORT: {
++                byte[] a = alignRecords(dtype, p, 14);
++                if (a.length > 0) handleSportHistory(a);
+                 break;
++            }
+             case R20Constants.HEALTH_HISTORY_SPORT_MODE:
+                 // Empty-payload ACKs for our HEALTH_HISTORY_SPORT_MODE request
+                 // are handled by the no-op block below; non-empty frames carry
+                 // 25-byte session records.
+                 if (p.length >= 25) {
+                     handleSportModeHistory(p);
++                    onHistoryDataFrame();
+                 } else {
+                     LOG.debug("R20 sport-mode history ACK dtype=0x{} (no data)",
+                             Integer.toHexString(dtype));
++                    onHistoryRequestReply(dtype, p);
                  }
-@@ -443,6 +582,9 @@
+                 break;
+             case R20Constants.REAL_UPLOAD_SNAPSHOT:
+@@ -392,21 +605,26 @@
+                     }
+                 }
+                 break;
++            case R20Constants.HEALTH_HISTORY_SLEEP:
++                // Start of a new sleep transfer: drop any half-assembled session.
++                sleepBuffer.reset();
++                onHistoryRequestReply(dtype, p);
++                break;
+             case R20Constants.HEALTH_HISTORY_HEART:
+             case R20Constants.HEALTH_HISTORY_BLOOD:
+-            case R20Constants.HEALTH_HISTORY_SLEEP:
+             case R20Constants.HEALTH_HISTORY_SPORT:
+             case R20Constants.HEALTH_HISTORY_ALL:
+-                // Empty-payload ACK from the ring acknowledging our history-fetch request.
+-                // Real data arrives separately via the HEALTH_STREAM_* opcodes; nothing to do here.
+-                LOG.debug("R20 history ACK dtype=0x{} (no data)", Integer.toHexString(dtype));
++                // Reply to our history request: record count etc. Data follows as HEALTH_STREAM_*.
++                onHistoryRequestReply(dtype, p);
++                break;
++            case R20Constants.HEALTH_HISTORY_ACK:
++                onHistoryTransferEnd(p);
+                 break;
+             case R20Constants.HEALTH_DELETE_SPORT:
+             case R20Constants.HEALTH_DELETE_SLEEP:
+             case R20Constants.HEALTH_DELETE_HEART:
+             case R20Constants.HEALTH_DELETE_BLOOD:
+             case R20Constants.HEALTH_DELETE_ALL:
+-            case R20Constants.HEALTH_HISTORY_ACK:
+                 // Echo from another companion app (or the firmware itself) of
+                 // a history delete or history-ACK frame. Gadgetbridge never sends
+                 // these in production, but we silence them defensively to avoid
+@@ -443,6 +661,10 @@
          // Skip stale values — flag bits "sensor contact supported, not detected".
          if ((flags & 0x06) == 0x04) return;
          LOG.debug("R20 std HR: {} bpm (flags=0x{})", bpm, Integer.toHexString(flags));
 +        if (bpm > 0 && currentMeasureType == R20Constants.MEASURE_HEART_RATE) {
 +            lastStdHr = bpm;
 +        }
++
          persistHr(System.currentTimeMillis(), bpm);
      }
  
-@@ -703,38 +845,18 @@
+@@ -703,38 +925,18 @@
          final java.util.concurrent.atomic.AtomicBoolean sportPersisted =
                  new java.util.concurrent.atomic.AtomicBoolean(records.isEmpty());
          final boolean persisted = records.isEmpty() || withDb((session, deviceId, userId) -> {
@@ -1447,7 +2231,31 @@
          });
          sportPersisted.set(persisted);
          if (!records.isEmpty() && sportPersisted.get()) {
-@@ -849,6 +971,11 @@
+@@ -838,7 +1040,22 @@
+         final List<R20Packet.SleepSession> allSessions = R20Packet.parseSleepSessions(payload);
+         final long hwm = getHwm(HWM_SLEEP);
+         final List<R20Packet.SleepSession> sessions = new ArrayList<>(allSessions.size());
+-        for (R20Packet.SleepSession s : allSessions) if (isNewRecord(s.endTimeMs, hwm)) sessions.add(s);
++        int implausible = 0;
++        for (R20Packet.SleepSession s : allSessions) {
++            // v24: the R10M splits one night over several 0x0513 frames; continuation
++            // frames parse into garbage sessions (year 2000 -> 2098). Those pushed the
++            // HWM into the future, it was reset to 0, every frame counted as "new" and
++            // was ACKed, and the ring resent the transfer endlessly (link flooded,
++            // measurements lost). Implausible sessions are now dropped.
++            if (!isPlausibleSleep(s)) {
++                implausible++;
++                continue;
++            }
++            if (isNewRecord(s.endTimeMs, hwm)) sessions.add(s);
++        }
++        if (implausible > 0) {
++            LOG.info("R20 sleep block: ignored {} implausible session(s)", implausible);
++        }
+         logHistoryBlock("Sleep", allSessions.size(), sessions.size(), hwm, payload.length);
+         final boolean persisted = sessions.isEmpty() || withDb((session, deviceId, userId) -> {
+             GenericSleepStageSampleProvider provider =
+@@ -849,6 +1066,11 @@
                  LOG.info("  Sleep {} -> {}: deep={}s light={}s rem={}s wake={}s ({} stages) score={}",
                          s.startTimeMs, s.endTimeMs, s.deepSleepSec, s.lightSleepSec,
                          s.remSleepSec, s.wakeDurationSec, s.stages.size(), score);
@@ -1459,7 +2267,121 @@
                  for (R20Packet.SleepStage st : s.stages) {
                      GenericSleepStageSample sample = new GenericSleepStageSample(
                              st.startTimeMs, deviceId, userId, st.durationSec, mapSleepStage(st.type));
-@@ -1077,6 +1204,258 @@
+@@ -923,7 +1145,8 @@
+                 metricProvider.addSamples(metricBatch);
+             }
+         });
+-        if (!sessions.isEmpty() && persisted) sendHistoryAck(R20Constants.HEALTH_STREAM_SLEEP, payload.length);
++        // v26: no per-frame ACK for sleep. The R10M answered every ACK by sending the
++        // whole sleep transfer again (endless loop); without ACK it sends it once.
+         long newest = 0L;
+         for (R20Packet.SleepSession s : sessions) if (s.endTimeMs > newest) newest = s.endTimeMs;
+         if (persisted) {
+@@ -934,6 +1157,103 @@
+         return newest;
+     }
+ 
++    // -------- Sleep transfer reassembly (v26) --------
++
++    private static final String PREF_SLEEP_REASSEMBLY_MIGRATED = "r20_sleep_reassembly_migrated";
++    /** The R10M splits the sleep store into 176-byte 0x0513 frames regardless of session
++     *  boundaries. Sessions (AF FA, uint16 length, ...) are cut out of this buffer once complete. */
++    private final java.io.ByteArrayOutputStream sleepBuffer = new java.io.ByteArrayOutputStream();
++
++    private void handleSleepFrame(byte[] p) {
++        sleepBuffer.write(p, 0, p.length);
++        byte[] buf = sleepBuffer.toByteArray();
++        int pos = 0;
++        int sessionsFound = 0;
++        while (true) {
++            // find session marker AF FA
++            int k = pos;
++            while (k + 1 < buf.length && !((buf[k] & 0xFF) == 0xAF && (buf[k + 1] & 0xFF) == 0xFA)) k++;
++            if (k + 1 >= buf.length) {
++                // no marker: keep a possible trailing 0xAF, drop the rest
++                if (k > pos) LOG.warn("R20 sleep reassembly: skipped {} bytes without session marker", k - pos);
++                pos = k;
++                break;
++            }
++            if (k > pos) {
++                LOG.warn("R20 sleep reassembly: skipped {} bytes before session marker", k - pos);
++            }
++            pos = k;
++            if (pos + 4 > buf.length) break; // length not yet complete
++            int len = (buf[pos + 2] & 0xFF) | ((buf[pos + 3] & 0xFF) << 8);
++            if (len < 20) {
++                pos += 2; // not a real header, search on
++                continue;
++            }
++            if (pos + len > buf.length) break; // session not complete yet
++            byte[] session = java.util.Arrays.copyOfRange(buf, pos, pos + len);
++            pos += len;
++            sessionsFound++;
++            handleSleepHistory(session);
++        }
++        sleepBuffer.reset();
++        if (pos < buf.length) sleepBuffer.write(buf, pos, buf.length - pos);
++        LOG.debug("R20 sleep frame {} b: {} complete session(s), {} b pending",
++                p.length, sessionsFound, sleepBuffer.size());
++    }
++
++    /** Removes sleep samples the old per-frame parser stored with impossible timestamps. */
++    private void cleanupImplausibleSleep() {
++        final long maxMs = System.currentTimeMillis() + 24L * 3600_000L;
++        withDb((session, deviceId, userId) -> {
++            final nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao dao =
++                    session.getGenericSleepStageSampleDao();
++            final long n1 = dao.queryBuilder().where(
++                    nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao.Properties.DeviceId.eq(deviceId),
++                    dao.queryBuilder().or(
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao.Properties.Timestamp.lt(PLAUSIBLE_MIN_MS),
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao.Properties.Timestamp.gt(maxMs))).count();
++            dao.queryBuilder().where(
++                    nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao.Properties.DeviceId.eq(deviceId),
++                    dao.queryBuilder().or(
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao.Properties.Timestamp.lt(PLAUSIBLE_MIN_MS),
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericSleepStageSampleDao.Properties.Timestamp.gt(maxMs)))
++                    .buildDelete().executeDeleteWithoutDetachingEntities();
++            final nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao mdao =
++                    session.getGenericMetricSampleDao();
++            final long n2 = mdao.queryBuilder().where(
++                    nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.DeviceId.eq(deviceId),
++                    nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.MetricType.in(
++                            MetricSample.Metric.GENERIC_SLEEP_SCORE.getDbId(),
++                            MetricSample.Metric.GENERIC_SLEEP_REGULARITY.getDbId(),
++                            MetricSample.Metric.GENERIC_MAXIMUM_OXYGEN_UPTAKE.getDbId()),
++                    mdao.queryBuilder().or(
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.Timestamp.lt(PLAUSIBLE_MIN_MS),
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.Timestamp.gt(maxMs))).count();
++            mdao.queryBuilder().where(
++                    nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.DeviceId.eq(deviceId),
++                    nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.MetricType.in(
++                            MetricSample.Metric.GENERIC_SLEEP_SCORE.getDbId(),
++                            MetricSample.Metric.GENERIC_SLEEP_REGULARITY.getDbId(),
++                            MetricSample.Metric.GENERIC_MAXIMUM_OXYGEN_UPTAKE.getDbId()),
++                    mdao.queryBuilder().or(
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.Timestamp.lt(PLAUSIBLE_MIN_MS),
++                            nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao.Properties.Timestamp.gt(maxMs)))
++                    .buildDelete().executeDeleteWithoutDetachingEntities();
++            LOG.info("R20 sleep cleanup: removed {} implausible sleep stage(s), {} metric sample(s)", n1, n2);
++        });
++    }
++
++    /** 2020-01-01 UTC. */
++    private static final long PLAUSIBLE_MIN_MS = 1577836800000L;
++
++    private static boolean isPlausibleSleep(R20Packet.SleepSession s) {
++        final long now = System.currentTimeMillis();
++        return s.startTimeMs >= PLAUSIBLE_MIN_MS
++                && s.endTimeMs > s.startTimeMs
++                && s.endTimeMs <= now + 60L * 60_000L
++                && s.endTimeMs - s.startTimeMs <= 24L * 3600_000L;
++    }
++
+     static long[] sleepHrWindowMs(List<R20Packet.SleepSession> sessions) {
+         if (sessions == null || sessions.isEmpty()) {
+             return null;
+@@ -1077,6 +1397,504 @@
          });
      }
  
@@ -1467,19 +2389,34 @@
 +
 +    /** Manual measurement from the device card / chart button. */
 +    public void startManualMeasurement(int type) {
++        if (getDevice() == null || !getDevice().isInitialized()) {
++            showToast(R.string.r20_measure_not_connected);
++            return;
++        }
++        long delay = 0L;
 +        if (currentMeasureType >= 0) {
-+            if (currentMeasureManual) {
-+                showToast(R.string.r20_measure_busy);
-+                return;
-+            }
-+            // A manual request wins over a running auto run.
++            // v23: a second tap (or a manual request during an auto run) cancels the
++            // running measurement and starts again after a short pause, instead of
++            // blocking with "already running" while the ring may be doing nothing.
++            LOG.info("R20 manual measurement type={} cancels running type={} (manual={})",
++                    type, currentMeasureType, currentMeasureManual);
 +            measureQueue.clear();
++            currentMeasureManual = false; // no "no value" toast for the cancelled one
 +            finishCurrentMeasurement(null);
++            showToast(R.string.r20_measure_restarted);
++            delay = MEASURE_RESTART_GAP_MS;
 +        }
 +        measureQueue.clear();
 +        measureQueue.add(type);
-+        startNextMeasurement(true);
++        handler.removeCallbacks(pendingManualStart);
++        if (delay > 0) {
++            handler.postDelayed(pendingManualStart, delay);
++        } else {
++            startNextMeasurement(true);
++        }
 +    }
++
++    private final Runnable pendingManualStart = () -> startNextMeasurement(true);
 +
 +    private void runAutoMeasurements() {
 +        if (!isAutoEnabled()) return;
@@ -1487,6 +2424,7 @@
 +            LOG.info("R20 auto-measure skipped: ring not connected");
 +            return;
 +        }
++        maybeMorningSync();
 +        if (currentMeasureType >= 0 || !measureQueue.isEmpty()) {
 +            LOG.info("R20 auto-measure skipped: measurement already running");
 +            return;
@@ -1500,9 +2438,23 @@
 +    }
 +
 +    private void startNextMeasurement(boolean manual) {
++        // v24: do not start while the ring is still streaming history; on the R10M a
++        // start command sent into a running transfer was ignored or the link dropped.
++        final long sinceHistory = System.currentTimeMillis() - lastHistoryFrameMs;
++        if (!measureQueue.isEmpty() && (sinceHistory < HISTORY_QUIET_MS || currentHistoryReq >= 0)
++                && historyWaitCount < 12) {
++            historyWaitCount++;
++            LOG.info("R20 history transfer active ({} ms ago), delaying measurement start", sinceHistory);
++            handler.postDelayed(() -> startNextMeasurement(manual), HISTORY_QUIET_MS);
++            return;
++        }
++        historyWaitCount = 0;
++        if (currentMeasureType >= 0) {
++            // A measurement is already running (e.g. a stale delayed start); leave it alone.
++            return;
++        }
 +        Integer next = measureQueue.poll();
 +        if (next == null) {
-+            currentMeasureType = -1;
 +            releaseMeasureWakeLock();
 +            return;
 +        }
@@ -1514,10 +2466,17 @@
 +        try {
 +            TransactionBuilder b = createTransactionBuilder("R20 measure " + next);
 +            writePacket(b, R20Packet.enableHealthSensors(true));
-+            writePacket(b, R20Packet.primeSensors());
++            // v23: no more APP_PRIME_SENSORS (0x030C [01 01]). In the YCBT command table
++            // 0x030C is AppRunMode, i.e. it starts the ring's own sport session, which was
++            // never ended again. A plain 0x032F start is enough to fire the LEDs.
 +            writePacket(b, R20Packet.startMeasurement(next, true));
++            awaitingStartReply = true;
 +            b.queue();
 +            if (manual) showToast(R.string.r20_measure_started);
++            measureActivitySeen = false;
++            measureStartRetries = 0;
++            handler.removeCallbacks(measureWatchdogRunnable);
++            handler.postDelayed(measureWatchdogRunnable, MEASURE_WATCHDOG_MS);
 +        } catch (Exception e) {
 +            LOG.warn("R20 start measurement failed", e);
 +            currentMeasureType = -1;
@@ -1536,9 +2495,16 @@
 +
 +    /** Stop the running measurement; {@code result} null means timeout. */
 +    private void finishCurrentMeasurement(String result) {
++        finishCurrentMeasurement(result, 0);
++    }
++
++    /** @param failReason 0 = none, else a string resource shown instead of "no value". */
++    private void finishCurrentMeasurement(String result, int failReason) {
 +        int type = currentMeasureType;
 +        if (type < 0) return;
 +        handler.removeCallbacks(measureTimeoutRunnable);
++        handler.removeCallbacks(measureWatchdogRunnable);
++        awaitingStartReply = false;
 +        boolean manual = currentMeasureManual;
 +        if (result == null && type == R20Constants.MEASURE_HEART_RATE && lastStdHr > 0) {
 +            result = lastStdHr + " bpm";
@@ -1556,6 +2522,8 @@
 +        if (manual) {
 +            if (result != null) {
 +                showToast(getContext().getString(R.string.r20_measure_result, result));
++            } else if (failReason != 0) {
++                showToast(failReason);
 +            } else {
 +                showToast(R.string.r20_measure_no_value);
 +            }
@@ -1584,6 +2552,206 @@
 +            } catch (Exception e) {
 +                LOG.warn("R20 HR buffer flush failed", e);
 +            }
++        }
++    }
++
++    /** Any sign that the ring is really measuring (value frame, live HR). */
++    private void markMeasureActivity(String what) {
++        if (currentMeasureType >= 0 && !measureActivitySeen) {
++            measureActivitySeen = true;
++            handler.removeCallbacks(measureWatchdogRunnable);
++            LOG.info("R20 measurement type={} is running ({})", currentMeasureType, what);
++        }
++    }
++
++    private void onMeasureWatchdog() {
++        final int type = currentMeasureType;
++        if (type < 0 || measureActivitySeen) return;
++        if (measureStartRetries >= 1) {
++            LOG.warn("R20 measurement type={} start still not accepted after restart, giving up", type);
++            measureQueue.clear();
++            finishCurrentMeasurement(null, R.string.r20_measure_no_reaction);
++            return;
++        }
++        restartCurrentMeasurement("start not accepted after " + MEASURE_WATCHDOG_MS / 1000 + " s");
++    }
++
++    /** Stop + start the current measurement once more (ring ignored the first start). */
++    private void restartCurrentMeasurement(String why) {
++        final int type = currentMeasureType;
++        if (type < 0) return;
++        measureStartRetries++;
++        LOG.info("R20 measurement type={} restart #{}: {}", type, measureStartRetries, why);
++        awaitingStartReply = false;
++        try {
++            TransactionBuilder b = createTransactionBuilder("R20 measure restart stop " + type);
++            writePacket(b, R20Packet.startMeasurement(type, false));
++            b.queue();
++        } catch (Exception e) {
++            LOG.warn("R20 restart stop failed", e);
++        }
++        handler.postDelayed(() -> {
++            if (currentMeasureType != type || measureActivitySeen) return;
++            try {
++                TransactionBuilder b = createTransactionBuilder("R20 measure restart start " + type);
++                writePacket(b, R20Packet.enableHealthSensors(true));
++                writePacket(b, R20Packet.startMeasurement(type, true));
++                awaitingStartReply = true;
++                b.queue();
++            } catch (Exception e) {
++                LOG.warn("R20 restart start failed", e);
++            }
++            currentMeasureStartMs = System.currentTimeMillis();
++            handler.removeCallbacks(measureTimeoutRunnable);
++            handler.postDelayed(measureTimeoutRunnable, MEASURE_TIMEOUT_MS);
++            handler.removeCallbacks(measureWatchdogRunnable);
++            handler.postDelayed(measureWatchdogRunnable, MEASURE_WATCHDOG_MS);
++        }, MEASURE_RESTART_GAP_MS);
++    }
++
++    /** Reply of the ring to APP_START_MEASUREMENT: 1 byte status, 0 = accepted. */
++    private void handleStartMeasurementReply(byte[] p) {
++        LOG.info("R20 start/stop measurement reply: {}", GB.hexdump(p));
++        if (!awaitingStartReply) return; // reply to a stop command
++        awaitingStartReply = false;
++        if (currentMeasureType < 0 || measureActivitySeen) return;
++        if (p.length == 0 || (p[0] & 0xFF) == 0x00) {
++            markMeasureActivity("start accepted");
++        } else if (measureStartRetries < 1) {
++            restartCurrentMeasurement("ring answered 0x" + Integer.toHexString(p[0] & 0xFF));
++        }
++    }
++
++    /** 0x040E: [type, result] — result 1 = measured, 2 = not on the finger. App must ACK. */
++    private void handleMeasurementComplete(byte[] p) {
++        LOG.info("R20 measurement complete (0x040E): {}", GB.hexdump(p));
++        // The vendor app acknowledges every completion with 04 0E [00]. Without the
++        // ACK the ring may consider the old measurement unfinished and ignore the next start.
++        try {
++            TransactionBuilder b = createTransactionBuilder("R20 measurement complete ack");
++            writePacket(b, new R20Packet(R20Constants.MEASUREMENT_COMPLETE, new byte[]{0x00}));
++            b.queue();
++        } catch (Exception e) {
++            LOG.warn("R20 measurement complete ack failed", e);
++        }
++        if (currentMeasureType < 0) return;
++        final int type = p.length >= 1 ? (p[0] & 0xFF) : currentMeasureType;
++        final int result = p.length >= 2 ? (p[1] & 0xFF) : 0x01;
++        if (type != currentMeasureType) {
++            LOG.info("R20 ignoring completion of type={} (running type={})", type, currentMeasureType);
++            return;
++        }
++        if (result == 0x02) {
++            LOG.info("R20 measurement type={} refused: ring not on the finger", type);
++            measureQueue.clear();
++            finishCurrentMeasurement(null, R.string.r20_measure_not_worn);
++            return;
++        }
++        if (currentMeasureType == R20Constants.MEASURE_HEART_RATE
++                && System.currentTimeMillis() - currentMeasureStartMs < 20_000L
++                && lastStdHr == 0) {
++            // HR: ignore an early "complete" before any value arrived.
++            return;
++        }
++        // Give the value frame a moment to arrive, then move on.
++        handler.removeCallbacks(measureTimeoutRunnable);
++        handler.postDelayed(measureTimeoutRunnable, 3_000L);
++    }
++
++    // -------- Blood-pressure calibration (R10M v22) --------
++
++    /** Returns {sys, dia} from the settings, or null if not set / invalid. */
++    private int[] readBpCalibrationValues() {
++        final String sysStr = getDevicePrefs().getString(PREF_BP_CALIB_SYS, "").trim();
++        final String diaStr = getDevicePrefs().getString(PREF_BP_CALIB_DIA, "").trim();
++        if (sysStr.isEmpty() || diaStr.isEmpty()) {
++            return null;
++        }
++        try {
++            return new int[]{Integer.parseInt(sysStr), Integer.parseInt(diaStr)};
++        } catch (NumberFormatException e) {
++            return new int[]{-1, -1};
++        }
++    }
++
++    private static boolean isValidBpCalibration(int[] v) {
++        return v != null && v[0] >= 70 && v[0] <= 250 && v[1] >= 40 && v[1] <= 150 && v[0] > v[1];
++    }
++
++    /** On connect: send the calibration again only if the user changed it since the last send. */
++    private void sendBpCalibrationIfChanged() {
++        final int[] v = readBpCalibrationValues();
++        if (!isValidBpCalibration(v)) {
++            return;
++        }
++        final String value = v[0] + "/" + v[1];
++        if (!value.equals(getDevicePrefs().getString(PREF_BP_CALIB_SENT, ""))) {
++            LOG.info("R20 BP calibration changed since last send ({}), sending on connect", value);
++            sendBpCalibration(false);
++        }
++    }
++
++    private void sendBpCalibration(boolean manual) {
++        final int[] v = readBpCalibrationValues();
++        if (v == null) {
++            if (manual) showToast(R.string.r10_bp_calib_missing);
++            return;
++        }
++        if (!isValidBpCalibration(v)) {
++            if (manual) showToast(R.string.r10_bp_calib_invalid);
++            return;
++        }
++        if (!getDevice().isInitialized()) {
++            if (manual) showToast(R.string.r10_bp_calib_not_connected);
++            return;
++        }
++        try {
++            final TransactionBuilder b = createTransactionBuilder("R20 BP calibration");
++            writePacket(b, R20Packet.bloodPressureCalibration(v[0], v[1]));
++            b.queue();
++            bpCalibPending = v[0] + "/" + v[1];
++            bpCalibPendingManual = manual;
++            handler.removeCallbacks(bpCalibAckTimeout);
++            handler.postDelayed(bpCalibAckTimeout, BP_CALIB_ACK_TIMEOUT_MS);
++            LOG.info("R20 BP calibration sent: {} mmHg (manual={})", bpCalibPending, manual);
++        } catch (Exception e) {
++            LOG.warn("R20 BP calibration send failed", e);
++            if (manual) showToast(R.string.r10_bp_calib_failed);
++        }
++    }
++
++    private void handleBpCalibrationReply(R20Packet pkt) {
++        final byte[] p = pkt.getPayload();
++        LOG.info("R20 BP calibration reply: {}", GB.hexdump(p));
++        if (bpCalibPending == null) {
++            return;
++        }
++        handler.removeCallbacks(bpCalibAckTimeout);
++        final boolean ok = p.length == 0 || (p[0] & 0xFF) == 0x00;
++        onBpCalibrationResult(ok, true);
++    }
++
++    private void onBpCalibrationResult(boolean ok, boolean confirmed) {
++        final String value = bpCalibPending;
++        final boolean manual = bpCalibPendingManual;
++        bpCalibPending = null;
++        if (value == null) {
++            return;
++        }
++        if (ok) {
++            final String when = java.text.DateFormat.getDateTimeInstance(
++                    java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date());
++            getDevicePrefs().getPreferences().edit()
++                    .putString(PREF_BP_CALIB_SENT, value)
++                    .putString(PREF_BP_CALIB_LAST_INFO, value + " mmHg · " + when)
++                    .apply();
++            if (manual) {
++                showToast(getContext().getString(confirmed
++                        ? R.string.r10_bp_calib_ok : R.string.r10_bp_calib_ok_unconfirmed, value));
++            }
++        } else {
++            LOG.warn("R20 BP calibration {} rejected by ring", value);
++            if (manual) showToast(R.string.r10_bp_calib_failed);
 +        }
 +    }
 +
@@ -1718,18 +2886,194 @@
      // -------- Public APIs --------
  
      @Override
-@@ -1126,7 +1505,10 @@
-                 any = true;
-             }
-             if (any) {
-+                // R10M: refresh battery level on every sync (device info carries battery %).
-+                writePacket(b, R20Packet.getDeviceInfo());
-                 b.queue();
+@@ -1094,48 +1912,149 @@
+ 
+     @Override
+     public void onFetchRecordedData(int dataTypes) {
+-        try {
+-            TransactionBuilder b = createTransactionBuilder("R20 history sync");
+-            boolean any = false;
+-            if ((dataTypes & RecordedDataTypes.TYPE_HEART_RATE) != 0) {
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_HEART));
+-                any = true;
+-            }
+-            if ((dataTypes & RecordedDataTypes.TYPE_ACTIVITY) != 0) {
+-                // BP and manual-workout sessions don't have their own bits in
+-                // RecordedDataTypes.TYPE_SYNC, so piggy-back on TYPE_ACTIVITY
+-                // (every "sync everything" caller sets the activity bit).
+-                // TODO: split if upstream ever adds TYPE_BP / promotes TYPE_WORKOUTS
+-                // into TYPE_SYNC.
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_BLOOD));
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_SPORT));
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_ALL));
+-                // Manual workout sessions started from the ring's UI
+-                // (Group_Health=5, KEY_Health.HistorySportMode=45 → 0x052D).
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_SPORT_MODE));
+-                any = true;
+-            }
+-            if ((dataTypes & RecordedDataTypes.TYPE_WORKOUTS) != 0) {
+-                // Explicit workouts-only sync (rare; activity-bit path above
+-                // already covers the common "sync everything" case).
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_SPORT_MODE));
+-                any = true;
+-            }
+-            if ((dataTypes & RecordedDataTypes.TYPE_SLEEP) != 0) {
+-                writePacket(b, R20Packet.healthHistory(R20Constants.HEALTH_HISTORY_SLEEP));
+-                any = true;
+-            }
+-            if (any) {
+-                b.queue();
+-            } else {
+-                LOG.debug("R20 onFetchRecordedData: bitmask 0x{} matched no R20 categories",
+-                        Integer.toHexString(dataTypes));
++        // v27: every refresh fetches everything (steps, sleep, all-metrics, HR, BP,
++        // workouts). Gadgetbridge's dashboard refresh only sets the activity bit, so
++        // the night never arrived. A full transfer takes ~3 s of BLE traffic, no LEDs.
++        LOG.info("R20 fetch requested (bits 0x{}), syncing all history types", Integer.toHexString(dataTypes));
++        handler.post(() -> startHistorySync(ALL_HISTORY_TYPES));
++    }
++
++    // -------- Morning sync (v27) --------
++
++    /** Hours after which the first auto run of the day also fetches the full history. */
++    private static final int[] MORNING_SYNC_HOURS = {6, 10};
++    private static final String PREF_MORNING_SYNC_DONE = "r20_morning_sync_done";
++
++    /** Current morning slot ("20261219-1" = after 10:00) or null before 06:00. */
++    private static String currentMorningSlot() {
++        final java.util.Calendar c = java.util.Calendar.getInstance();
++        final int h = c.get(java.util.Calendar.HOUR_OF_DAY);
++        int slot = -1;
++        for (int i = 0; i < MORNING_SYNC_HOURS.length; i++) if (h >= MORNING_SYNC_HOURS[i]) slot = i;
++        if (slot < 0) return null;
++        return String.format(java.util.Locale.ROOT, "%04d%02d%02d-%d", c.get(java.util.Calendar.YEAR),
++                c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH), slot);
++    }
++
++    /** Once after 06:00 and once after 10:00 per day, an auto run fetches the full history
++     *  first, so the night shows up without a manual refresh. Measurements wait for it. */
++    private void maybeMorningSync() {
++        final String slot = currentMorningSlot();
++        if (slot == null || slot.equals(getDevicePrefs().getString(PREF_MORNING_SYNC_DONE, ""))) return;
++        LOG.info("R20 morning sync for slot {}", slot);
++        startHistorySync(ALL_HISTORY_TYPES);
++    }
++
++    /** v26: frames are cut at a fixed byte length, not at record boundaries. Carry the
++     *  incomplete tail of a frame over to the next frame of the same type. */
++    private final java.util.Map<Integer, byte[]> recordRemainder = new java.util.HashMap<>();
++
++    private byte[] alignRecords(int dtype, byte[] p, int recordSize) {
++        final byte[] rest = recordRemainder.remove(dtype);
++        byte[] all = p;
++        if (rest != null && rest.length > 0) {
++            all = new byte[rest.length + p.length];
++            System.arraycopy(rest, 0, all, 0, rest.length);
++            System.arraycopy(p, 0, all, rest.length, p.length);
++        }
++        final int usable = (all.length / recordSize) * recordSize;
++        if (usable < all.length) {
++            recordRemainder.put(dtype, java.util.Arrays.copyOfRange(all, usable, all.length));
++            LOG.debug("R20 0x{}: {} byte(s) carried over to next frame",
++                    Integer.toHexString(dtype), all.length - usable);
++        }
++        return usable == all.length ? all : java.util.Arrays.copyOf(all, usable);
++    }
++
++    // -------- Sequential history sync (v26) --------
++
++    private static final java.util.List<Integer> ALL_HISTORY_TYPES = java.util.Arrays.asList(
++            R20Constants.HEALTH_HISTORY_SPORT,
++            R20Constants.HEALTH_HISTORY_SLEEP,
++            R20Constants.HEALTH_HISTORY_ALL,
++            R20Constants.HEALTH_HISTORY_HEART,
++            R20Constants.HEALTH_HISTORY_BLOOD,
++            R20Constants.HEALTH_HISTORY_SPORT_MODE);
++    private final java.util.ArrayDeque<Integer> historyQueue = new java.util.ArrayDeque<>();
++    private int currentHistoryReq = -1;
++    private final Runnable historyStepTimeout = () -> {
++        LOG.info("R20 history 0x{}: no end marker, continuing", Integer.toHexString(currentHistoryReq));
++        sendNextHistoryRequest();
++    };
++
++    private void startHistorySync(java.util.List<Integer> types) {
++        if (types.contains(R20Constants.HEALTH_HISTORY_SLEEP)) {
++            final String slot = currentMorningSlot();
++            if (slot != null) getDevicePrefs().getPreferences().edit().putString(PREF_MORNING_SYNC_DONE, slot).apply();
++        }
++        for (Integer t : types) {
++            if (t != currentHistoryReq && !historyQueue.contains(t)) historyQueue.add(t);
++        }
++        if (currentHistoryReq < 0) {
++            sendNextHistoryRequest();
++        }
++    }
++
++    private void sendNextHistoryRequest() {
++        handler.removeCallbacks(historyStepTimeout);
++        final Integer next = historyQueue.poll();
++        if (next == null || getDevice() == null || !getDevice().isInitialized()) {
++            if (currentHistoryReq >= 0) {
++                LOG.info("R20 history sync finished");
++                currentHistoryReq = -1;
++                try {
++                    TransactionBuilder b = createTransactionBuilder("R20 battery refresh");
++                    writePacket(b, R20Packet.getDeviceInfo());
++                    b.queue();
++                } catch (Exception e) {
++                    LOG.warn("R20 device info request failed", e);
++                }
 +                scheduleNewDataSignal();
-             } else {
-                 LOG.debug("R20 onFetchRecordedData: bitmask 0x{} matched no R20 categories",
-                         Integer.toHexString(dataTypes));
-@@ -1158,6 +1540,18 @@
+             }
++            historyQueue.clear();
++            return;
++        }
++        currentHistoryReq = next;
++        recordRemainder.clear();
++        LOG.info("R20 history request 0x{}", Integer.toHexString(next));
++        try {
++            TransactionBuilder b = createTransactionBuilder("R20 history 0x" + Integer.toHexString(next));
++            writePacket(b, R20Packet.healthHistory(next));
++            b.queue();
+         } catch (Exception e) {
+-            LOG.warn("R20 onFetchRecordedData failed", e);
++            LOG.warn("R20 history request failed", e);
++        }
++        handler.postDelayed(historyStepTimeout, 8_000L);
++    }
++
++    /** Ring answered our history request: [count u16, frames u16, bytes u32]. */
++    private void onHistoryRequestReply(int dtype, byte[] p) {
++        if (dtype != currentHistoryReq) return;
++        final int count = p.length >= 2 ? ((p[0] & 0xFF) | ((p[1] & 0xFF) << 8)) : 0;
++        LOG.info("R20 history 0x{}: {} record(s) announced ({})", Integer.toHexString(dtype), count, GB.hexdump(p));
++        handler.removeCallbacks(historyStepTimeout);
++        if (count == 0) {
++            handler.postDelayed(this::sendNextHistoryRequest, 300L);
++        } else {
++            handler.postDelayed(historyStepTimeout, 8_000L);
+         }
+     }
+ 
++    /** Called for every history data frame of the running transfer. */
++    private void onHistoryDataFrame() {
++        if (currentHistoryReq < 0) return;
++        handler.removeCallbacks(historyStepTimeout);
++        handler.postDelayed(historyStepTimeout, 4_000L);
++    }
++
++    /** 0x0580 from the ring: [frames u16, bytes u16, crc u16] – the transfer is complete. */
++    private void onHistoryTransferEnd(byte[] p) {
++        LOG.info("R20 history 0x{} transfer complete: {}", Integer.toHexString(currentHistoryReq), GB.hexdump(p));
++        if (currentHistoryReq < 0) return;
++        handler.removeCallbacks(historyStepTimeout);
++        handler.postDelayed(this::sendNextHistoryRequest, 300L);
++    }
++
+     /**
+      * Flush any pending real-time HR samples before the BLE session is torn
+      * down.  Without this the {@link #HR_BUFFER_FLUSH_THRESHOLD}-sample
+@@ -1158,6 +2077,18 @@
                  LOG.warn("R20 dispose: HR buffer snapshot failed", e);
              }
              handler.removeCallbacksAndMessages(null);
@@ -1748,6 +3092,22 @@
              super.dispose();
              if (tail != null) {
                  try {
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20Packet.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20Packet.java
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20Packet.java	2026-06-12 22:12:08.000000000 +0200
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/r20/R20Packet.java	2026-12-19 07:56:33.452504987 +0100
+@@ -126,6 +126,11 @@
+ 
+     /** Enable the PPG / health-sensor hardware. Must precede any measurement —
+      *  without it the firmware silently accepts start commands but never fires the PPG LEDs. */
++    /** R10M (v22): AppBloodCalibration — cuff reference value [systolic, diastolic]. */
++    public static R20Packet bloodPressureCalibration(int systolic, int diastolic) {
++        return new R20Packet(R20Constants.APP_BLOOD_CALIBRATION,
++                new byte[]{(byte) systolic, (byte) diastolic});
++    }
+     public static R20Packet enableHealthSensors(boolean on) {
+         return new R20Packet(R20Constants.ENABLE_HEALTH_SENSORS, new byte[]{(byte) (on ? 1 : 0)});
+     }
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/ThemeColorUtil.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/ThemeColorUtil.java
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/ThemeColorUtil.java	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/ThemeColorUtil.java	2026-12-18 08:07:02.000000000 +0100
 @@ -0,0 +1,54 @@
@@ -1805,6 +3165,7 @@
 +        return activity.getResources().getColor(R.color.primarydark_light);
 +    }
 +}
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/healthconnect/syncers/HeartRateSync.kt b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/healthconnect/syncers/HeartRateSync.kt
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/healthconnect/syncers/HeartRateSync.kt	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/healthconnect/syncers/HeartRateSync.kt	2026-12-17 17:15:19.000000000 +0100
 @@ -78,74 +78,60 @@
@@ -1923,6 +3284,7 @@
  
          if (heartRateRecordList.isEmpty()) {
              LOG.info("No valid HeartRateRecord(s) created for device '$deviceName' for slice $sliceStartBoundary to $sliceEndBoundary after processing ${validHRSamples.size} samples.")
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/drawable/side_nav_bar.xml b/app/src/main/res/drawable/side_nav_bar.xml
 --- a/app/src/main/res/drawable/side_nav_bar.xml	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/res/drawable/side_nav_bar.xml	2026-12-18 08:07:02.000000000 +0100
 @@ -2,8 +2,8 @@
@@ -1937,6 +3299,7 @@
 +        android:startColor="?attr/colorPrimary"
          android:type="linear" />
  </shape>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values/arrays.xml b/app/src/main/res/values/arrays.xml
 --- a/app/src/main/res/values/arrays.xml	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/res/values/arrays.xml	2026-12-18 10:33:08.000000000 +0100
 @@ -5403,6 +5403,8 @@
@@ -1981,6 +3344,7 @@
 +        <item>240</item>
 +    </string-array>
 +</resources>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
 --- a/app/src/main/res/values/colors.xml	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/res/values/colors.xml	2026-12-18 08:07:10.000000000 +0100
 @@ -1,10 +1,10 @@
@@ -1998,9 +3362,10 @@
  
      <color name="accent" type="color">#0091ea</color>
  
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values/r10_strings.xml b/app/src/main/res/values/r10_strings.xml
 --- a/app/src/main/res/values/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
-+++ b/app/src/main/res/values/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
-@@ -0,0 +1,48 @@
++++ b/app/src/main/res/values/r10_strings.xml	2026-12-19 10:07:01.461139562 +0100
+@@ -0,0 +1,104 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- R10M-Anpassungen: eigene Texte (v19) -->
 +<resources>
@@ -2048,7 +3413,64 @@
 +    <string name="r10_log_status_low">Low</string>
 +    <string name="r10_log_status_high">High</string>
 +    <string name="r10_log_status_very_low">Very low</string>
++    <!-- v22: Blutdruck-Kalibrierung -->
++    <string name="r10_bp_calib_title">Blood pressure calibration</string>
++    <string name="r10_bp_calib_screen_summary">Reference value from a cuff monitor for the ring</string>
++    <string name="r10_bp_calib_info">Measure your blood pressure with an upper-arm cuff monitor while wearing the ring, enter both values and tap “Send to ring”. The ring uses them as reference for its blood pressure estimate. Repeat from time to time or when the ring values seem off.</string>
++    <string name="r10_bp_calib_sys">Systolic (upper value)</string>
++    <string name="r10_bp_calib_dia">Diastolic (lower value)</string>
++    <string name="r10_bp_calib_sys_dialog">Upper value from the cuff monitor, 70–250 mmHg</string>
++    <string name="r10_bp_calib_dia_dialog">Lower value from the cuff monitor, 40–150 mmHg</string>
++    <string name="r10_bp_calib_not_set">Not set</string>
++    <string name="r10_bp_calib_send">Send to ring</string>
++    <string name="r10_bp_calib_send_summary">Not sent yet</string>
++    <string name="r10_bp_calib_last_sent">Last sent: %1$s</string>
++    <string name="r10_bp_calib_ok">Calibration %1$s mmHg saved on the ring</string>
++    <string name="r10_bp_calib_ok_unconfirmed">Calibration %1$s mmHg sent to the ring</string>
++    <string name="r10_bp_calib_failed">The ring did not accept the calibration</string>
++    <string name="r10_bp_calib_missing">Please enter both values first</string>
++    <string name="r10_bp_calib_invalid">Invalid values: systolic 70–250, diastolic 40–150, systolic higher than diastolic</string>
++    <string name="r10_bp_calib_not_connected">Ring not connected – the value will be sent on the next connection</string>
++    <!-- v23: Messablauf -->
++    <string name="r20_measure_restarted">Measurement restarted</string>
++    <string name="r20_measure_not_worn">Measurement aborted – the ring is not detected on the finger</string>
++    <string name="r20_measure_no_reaction">The ring does not respond – please try again in a moment</string>
++    <string name="r20_measure_not_connected">Ring not connected</string>
++    <!-- v28: Schlafbeurteilung -->
++    <string name="r10_sleep_title">Sleep assessment</string>
++    <string name="r10_sleep_col_night">Night</string>
++    <string name="r10_sleep_col_avg">Avg. %1$d nights</string>
++    <string name="r10_sleep_col_rating">Rating</string>
++    <string name="r10_sleep_total">Total sleep</string>
++    <string name="r10_sleep_deep">Deep sleep</string>
++    <string name="r10_sleep_rem">REM sleep</string>
++    <string name="r10_sleep_light">Light sleep</string>
++    <string name="r10_sleep_awake">Awake</string>
++    <string name="r10_sleep_hint_total">recommended 7–9 h</string>
++    <string name="r10_sleep_hint_deep">typical 13–25 %</string>
++    <string name="r10_sleep_hint_rem">typical 18–28 %</string>
++    <string name="r10_sleep_hint_awake">good under 30 min</string>
++    <string name="r10_sleep_rate_good">Good</string>
++    <string name="r10_sleep_rate_fair">Fair</string>
++    <string name="r10_sleep_rate_poor">Poor</string>
++    <string name="r10_sleep_overall_good">good night</string>
++    <string name="r10_sleep_overall_fair">okay night</string>
++    <string name="r10_sleep_overall_poor">poor night</string>
++    <string name="r10_sleep_sum_dur_good">You slept %1$s – within the recommended range.</string>
++    <string name="r10_sleep_sum_dur_short">You slept %1$s – less than the recommended 7 hours.</string>
++    <string name="r10_sleep_sum_dur_long">You slept %1$s – longer than usual for adults.</string>
++    <string name="r10_sleep_sum_deep_good">Enough deep sleep for physical recovery.</string>
++    <string name="r10_sleep_sum_deep_low">Little deep sleep – recovery may have been limited.</string>
++    <string name="r10_sleep_sum_rem_good">REM sleep is in the normal range.</string>
++    <string name="r10_sleep_sum_rem_low">Rather little REM sleep.</string>
++    <string name="r10_sleep_sum_rem_high">Rather much REM sleep.</string>
++    <string name="r10_sleep_sum_awake">You were awake for %1$s in total (%2$d×).</string>
++    <string name="r10_sleep_sum_more">That is %1$s more than your recent average.</string>
++    <string name="r10_sleep_sum_less">That is %1$s less than your recent average.</string>
++    <string name="r10_sleep_sum_same">About as much as your recent average.</string>
++    <string name="r10_sleep_note">Reference values for adults. Sleep stages are estimated by the ring from movement and pulse – no medical diagnosis.</string>
 +</resources>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values/r10_theme_colors.xml b/app/src/main/res/values/r10_theme_colors.xml
 --- a/app/src/main/res/values/r10_theme_colors.xml	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/res/values/r10_theme_colors.xml	2026-12-18 10:33:08.000000000 +0100
 @@ -0,0 +1,96 @@
@@ -2148,6 +3570,7 @@
 +    </style>
 +    <attr name="gbToolbarColor" format="color" />
 +</resources>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values/styles.xml b/app/src/main/res/values/styles.xml
 --- a/app/src/main/res/values/styles.xml	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/res/values/styles.xml	2026-12-18 08:07:02.000000000 +0100
 @@ -23,6 +23,7 @@
@@ -2184,9 +3607,10 @@
          <item name="titleTextStyle">@style/GadgetbridgeTheme.ActionBarTitleStyle</item>
          <item name="subtitleTextStyle">@style/GadgetbridgeTheme.ActionBarTitleStyle</item>
          <item name="android:theme">@style/GadgetbridgeTheme.ActionModeOverlay</item>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values-de/r10_strings.xml b/app/src/main/res/values-de/r10_strings.xml
 --- a/app/src/main/res/values-de/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
-+++ b/app/src/main/res/values-de/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
-@@ -0,0 +1,48 @@
++++ b/app/src/main/res/values-de/r10_strings.xml	2026-12-19 10:07:01.461531690 +0100
+@@ -0,0 +1,104 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- R10M-Anpassungen: eigene Texte (v19) -->
 +<resources>
@@ -2234,10 +3658,67 @@
 +    <string name="r10_log_status_low">Niedrig</string>
 +    <string name="r10_log_status_high">Hoch</string>
 +    <string name="r10_log_status_very_low">Sehr niedrig</string>
++    <!-- v22: Blutdruck-Kalibrierung -->
++    <string name="r10_bp_calib_title">Blutdruck-Kalibrierung</string>
++    <string name="r10_bp_calib_screen_summary">Referenzwert vom Blutdruckmessgerät für den Ring</string>
++    <string name="r10_bp_calib_info">Miss deinen Blutdruck mit einem Oberarm-Messgerät, während du den Ring trägst, trage beide Werte ein und tippe auf «An Ring senden». Der Ring nimmt sie als Referenz für seine Blutdruck-Schätzung. Von Zeit zu Zeit wiederholen oder wenn die Ringwerte nicht passen.</string>
++    <string name="r10_bp_calib_sys">Systolisch (oberer Wert)</string>
++    <string name="r10_bp_calib_dia">Diastolisch (unterer Wert)</string>
++    <string name="r10_bp_calib_sys_dialog">Oberer Wert vom Messgerät, 70–250 mmHg</string>
++    <string name="r10_bp_calib_dia_dialog">Unterer Wert vom Messgerät, 40–150 mmHg</string>
++    <string name="r10_bp_calib_not_set">Nicht festgelegt</string>
++    <string name="r10_bp_calib_send">An Ring senden</string>
++    <string name="r10_bp_calib_send_summary">Noch nicht gesendet</string>
++    <string name="r10_bp_calib_last_sent">Zuletzt gesendet: %1$s</string>
++    <string name="r10_bp_calib_ok">Kalibrierung %1$s mmHg im Ring gespeichert</string>
++    <string name="r10_bp_calib_ok_unconfirmed">Kalibrierung %1$s mmHg an den Ring gesendet</string>
++    <string name="r10_bp_calib_failed">Der Ring hat die Kalibrierung nicht angenommen</string>
++    <string name="r10_bp_calib_missing">Bitte zuerst beide Werte eintragen</string>
++    <string name="r10_bp_calib_invalid">Ungültige Werte: systolisch 70–250, diastolisch 40–150, systolisch grösser als diastolisch</string>
++    <string name="r10_bp_calib_not_connected">Ring nicht verbunden – der Wert wird bei der nächsten Verbindung gesendet</string>
++    <!-- v23: Messablauf -->
++    <string name="r20_measure_restarted">Messung neu gestartet</string>
++    <string name="r20_measure_not_worn">Messung abgebrochen – der Ring erkennt keinen Finger</string>
++    <string name="r20_measure_no_reaction">Der Ring reagiert nicht – bitte gleich nochmals versuchen</string>
++    <string name="r20_measure_not_connected">Ring nicht verbunden</string>
++    <!-- v28: Schlafbeurteilung -->
++    <string name="r10_sleep_title">Schlafbeurteilung</string>
++    <string name="r10_sleep_col_night">Nacht</string>
++    <string name="r10_sleep_col_avg">Ø %1$d Nächte</string>
++    <string name="r10_sleep_col_rating">Bewertung</string>
++    <string name="r10_sleep_total">Schlaf gesamt</string>
++    <string name="r10_sleep_deep">Tiefschlaf</string>
++    <string name="r10_sleep_rem">REM-Schlaf</string>
++    <string name="r10_sleep_light">Leichtschlaf</string>
++    <string name="r10_sleep_awake">Wach</string>
++    <string name="r10_sleep_hint_total">empfohlen 7–9 h</string>
++    <string name="r10_sleep_hint_deep">typisch 13–25 %</string>
++    <string name="r10_sleep_hint_rem">typisch 18–28 %</string>
++    <string name="r10_sleep_hint_awake">gut unter 30 Min</string>
++    <string name="r10_sleep_rate_good">Gut</string>
++    <string name="r10_sleep_rate_fair">Mittel</string>
++    <string name="r10_sleep_rate_poor">Schlecht</string>
++    <string name="r10_sleep_overall_good">gute Nacht</string>
++    <string name="r10_sleep_overall_fair">mittlere Nacht</string>
++    <string name="r10_sleep_overall_poor">schlechte Nacht</string>
++    <string name="r10_sleep_sum_dur_good">Du hast %1$s geschlafen – im empfohlenen Bereich.</string>
++    <string name="r10_sleep_sum_dur_short">Du hast %1$s geschlafen – weniger als die empfohlenen 7 Stunden.</string>
++    <string name="r10_sleep_sum_dur_long">Du hast %1$s geschlafen – länger als für Erwachsene üblich.</string>
++    <string name="r10_sleep_sum_deep_good">Genug Tiefschlaf für die körperliche Erholung.</string>
++    <string name="r10_sleep_sum_deep_low">Wenig Tiefschlaf – die Erholung war womöglich eingeschränkt.</string>
++    <string name="r10_sleep_sum_rem_good">Der REM-Schlaf liegt im normalen Bereich.</string>
++    <string name="r10_sleep_sum_rem_low">Eher wenig REM-Schlaf.</string>
++    <string name="r10_sleep_sum_rem_high">Eher viel REM-Schlaf.</string>
++    <string name="r10_sleep_sum_awake">Du warst insgesamt %1$s wach (%2$d×).</string>
++    <string name="r10_sleep_sum_more">Das sind %1$s mehr als dein Schnitt der letzten Nächte.</string>
++    <string name="r10_sleep_sum_less">Das sind %1$s weniger als dein Schnitt der letzten Nächte.</string>
++    <string name="r10_sleep_sum_same">Etwa so viel wie dein Schnitt der letzten Nächte.</string>
++    <string name="r10_sleep_note">Richtwerte für Erwachsene. Die Schlafphasen schätzt der Ring aus Bewegung und Puls – kein medizinischer Befund.</string>
 +</resources>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values-fr/r10_strings.xml b/app/src/main/res/values-fr/r10_strings.xml
 --- a/app/src/main/res/values-fr/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
-+++ b/app/src/main/res/values-fr/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
-@@ -0,0 +1,48 @@
++++ b/app/src/main/res/values-fr/r10_strings.xml	2026-12-19 10:07:01.462217237 +0100
+@@ -0,0 +1,104 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- R10M-Anpassungen: eigene Texte (v19) -->
 +<resources>
@@ -2285,10 +3766,67 @@
 +    <string name="r10_log_status_low">Bas</string>
 +    <string name="r10_log_status_high">Élevé</string>
 +    <string name="r10_log_status_very_low">Très bas</string>
++    <!-- v22: Blutdruck-Kalibrierung -->
++    <string name="r10_bp_calib_title">Calibrage de la tension</string>
++    <string name="r10_bp_calib_screen_summary">Valeur de référence d’un tensiomètre pour la bague</string>
++    <string name="r10_bp_calib_info">Mesurez votre tension avec un tensiomètre à brassard en portant la bague, saisissez les deux valeurs et touchez « Envoyer à la bague ». La bague les utilise comme référence pour son estimation de la tension. Répétez de temps en temps ou si les valeurs de la bague semblent fausses.</string>
++    <string name="r10_bp_calib_sys">Systolique (valeur haute)</string>
++    <string name="r10_bp_calib_dia">Diastolique (valeur basse)</string>
++    <string name="r10_bp_calib_sys_dialog">Valeur haute du tensiomètre, 70–250 mmHg</string>
++    <string name="r10_bp_calib_dia_dialog">Valeur basse du tensiomètre, 40–150 mmHg</string>
++    <string name="r10_bp_calib_not_set">Non défini</string>
++    <string name="r10_bp_calib_send">Envoyer à la bague</string>
++    <string name="r10_bp_calib_send_summary">Pas encore envoyé</string>
++    <string name="r10_bp_calib_last_sent">Dernier envoi : %1$s</string>
++    <string name="r10_bp_calib_ok">Calibrage %1$s mmHg enregistré dans la bague</string>
++    <string name="r10_bp_calib_ok_unconfirmed">Calibrage %1$s mmHg envoyé à la bague</string>
++    <string name="r10_bp_calib_failed">La bague n’a pas accepté le calibrage</string>
++    <string name="r10_bp_calib_missing">Veuillez d’abord saisir les deux valeurs</string>
++    <string name="r10_bp_calib_invalid">Valeurs invalides : systolique 70–250, diastolique 40–150, systolique supérieure à diastolique</string>
++    <string name="r10_bp_calib_not_connected">Bague non connectée – la valeur sera envoyée à la prochaine connexion</string>
++    <!-- v23: Messablauf -->
++    <string name="r20_measure_restarted">Mesure relancée</string>
++    <string name="r20_measure_not_worn">Mesure interrompue – la bague ne détecte pas de doigt</string>
++    <string name="r20_measure_no_reaction">La bague ne répond pas – réessayez dans un instant</string>
++    <string name="r20_measure_not_connected">Bague non connectée</string>
++    <!-- v28: Schlafbeurteilung -->
++    <string name="r10_sleep_title">Évaluation du sommeil</string>
++    <string name="r10_sleep_col_night">Nuit</string>
++    <string name="r10_sleep_col_avg">Moy. %1$d nuits</string>
++    <string name="r10_sleep_col_rating">Note</string>
++    <string name="r10_sleep_total">Sommeil total</string>
++    <string name="r10_sleep_deep">Sommeil profond</string>
++    <string name="r10_sleep_rem">Sommeil paradoxal</string>
++    <string name="r10_sleep_light">Sommeil léger</string>
++    <string name="r10_sleep_awake">Éveillé</string>
++    <string name="r10_sleep_hint_total">recommandé 7–9 h</string>
++    <string name="r10_sleep_hint_deep">typique 13–25 %</string>
++    <string name="r10_sleep_hint_rem">typique 18–28 %</string>
++    <string name="r10_sleep_hint_awake">bien sous 30 min</string>
++    <string name="r10_sleep_rate_good">Bon</string>
++    <string name="r10_sleep_rate_fair">Moyen</string>
++    <string name="r10_sleep_rate_poor">Faible</string>
++    <string name="r10_sleep_overall_good">bonne nuit</string>
++    <string name="r10_sleep_overall_fair">nuit moyenne</string>
++    <string name="r10_sleep_overall_poor">mauvaise nuit</string>
++    <string name="r10_sleep_sum_dur_good">Vous avez dormi %1$s – dans la plage recommandée.</string>
++    <string name="r10_sleep_sum_dur_short">Vous avez dormi %1$s – moins que les 7 heures recommandées.</string>
++    <string name="r10_sleep_sum_dur_long">Vous avez dormi %1$s – plus longtemps qu’habituel pour un adulte.</string>
++    <string name="r10_sleep_sum_deep_good">Assez de sommeil profond pour la récupération physique.</string>
++    <string name="r10_sleep_sum_deep_low">Peu de sommeil profond – la récupération a pu être limitée.</string>
++    <string name="r10_sleep_sum_rem_good">Le sommeil paradoxal est dans la norme.</string>
++    <string name="r10_sleep_sum_rem_low">Plutôt peu de sommeil paradoxal.</string>
++    <string name="r10_sleep_sum_rem_high">Plutôt beaucoup de sommeil paradoxal.</string>
++    <string name="r10_sleep_sum_awake">Vous étiez éveillé %1$s au total (%2$d×).</string>
++    <string name="r10_sleep_sum_more">C’est %1$s de plus que votre moyenne récente.</string>
++    <string name="r10_sleep_sum_less">C’est %1$s de moins que votre moyenne récente.</string>
++    <string name="r10_sleep_sum_same">Environ autant que votre moyenne récente.</string>
++    <string name="r10_sleep_note">Valeurs de référence pour adultes. Les phases sont estimées par la bague à partir du mouvement et du pouls – pas un diagnostic médical.</string>
 +</resources>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/values-it/r10_strings.xml b/app/src/main/res/values-it/r10_strings.xml
 --- a/app/src/main/res/values-it/r10_strings.xml	1970-01-01 01:00:00.000000000 +0100
-+++ b/app/src/main/res/values-it/r10_strings.xml	2026-12-18 11:43:16.000000000 +0100
-@@ -0,0 +1,48 @@
++++ b/app/src/main/res/values-it/r10_strings.xml	2026-12-19 10:07:01.462471388 +0100
+@@ -0,0 +1,104 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- R10M-Anpassungen: eigene Texte (v19) -->
 +<resources>
@@ -2336,7 +3874,64 @@
 +    <string name="r10_log_status_low">Basso</string>
 +    <string name="r10_log_status_high">Alto</string>
 +    <string name="r10_log_status_very_low">Molto basso</string>
++    <!-- v22: Blutdruck-Kalibrierung -->
++    <string name="r10_bp_calib_title">Calibrazione pressione</string>
++    <string name="r10_bp_calib_screen_summary">Valore di riferimento dallo sfigmomanometro per l’anello</string>
++    <string name="r10_bp_calib_info">Misura la pressione con uno sfigmomanometro da braccio mentre indossi l’anello, inserisci entrambi i valori e tocca «Invia all’anello». L’anello li usa come riferimento per la sua stima della pressione. Ripeti ogni tanto o se i valori dell’anello non sembrano corretti.</string>
++    <string name="r10_bp_calib_sys">Sistolica (valore massimo)</string>
++    <string name="r10_bp_calib_dia">Diastolica (valore minimo)</string>
++    <string name="r10_bp_calib_sys_dialog">Valore massimo dello sfigmomanometro, 70–250 mmHg</string>
++    <string name="r10_bp_calib_dia_dialog">Valore minimo dello sfigmomanometro, 40–150 mmHg</string>
++    <string name="r10_bp_calib_not_set">Non impostato</string>
++    <string name="r10_bp_calib_send">Invia all’anello</string>
++    <string name="r10_bp_calib_send_summary">Non ancora inviato</string>
++    <string name="r10_bp_calib_last_sent">Ultimo invio: %1$s</string>
++    <string name="r10_bp_calib_ok">Calibrazione %1$s mmHg salvata nell’anello</string>
++    <string name="r10_bp_calib_ok_unconfirmed">Calibrazione %1$s mmHg inviata all’anello</string>
++    <string name="r10_bp_calib_failed">L’anello non ha accettato la calibrazione</string>
++    <string name="r10_bp_calib_missing">Inserisci prima entrambi i valori</string>
++    <string name="r10_bp_calib_invalid">Valori non validi: sistolica 70–250, diastolica 40–150, sistolica maggiore della diastolica</string>
++    <string name="r10_bp_calib_not_connected">Anello non connesso – il valore verrà inviato alla prossima connessione</string>
++    <!-- v23: Messablauf -->
++    <string name="r20_measure_restarted">Misurazione riavviata</string>
++    <string name="r20_measure_not_worn">Misurazione interrotta – l\'anello non rileva il dito</string>
++    <string name="r20_measure_no_reaction">L\'anello non risponde – riprova tra un attimo</string>
++    <string name="r20_measure_not_connected">Anello non connesso</string>
++    <!-- v28: Schlafbeurteilung -->
++    <string name="r10_sleep_title">Valutazione del sonno</string>
++    <string name="r10_sleep_col_night">Notte</string>
++    <string name="r10_sleep_col_avg">Media %1$d notti</string>
++    <string name="r10_sleep_col_rating">Giudizio</string>
++    <string name="r10_sleep_total">Sonno totale</string>
++    <string name="r10_sleep_deep">Sonno profondo</string>
++    <string name="r10_sleep_rem">Sonno REM</string>
++    <string name="r10_sleep_light">Sonno leggero</string>
++    <string name="r10_sleep_awake">Sveglio</string>
++    <string name="r10_sleep_hint_total">consigliato 7–9 h</string>
++    <string name="r10_sleep_hint_deep">tipico 13–25 %</string>
++    <string name="r10_sleep_hint_rem">tipico 18–28 %</string>
++    <string name="r10_sleep_hint_awake">bene sotto 30 min</string>
++    <string name="r10_sleep_rate_good">Buono</string>
++    <string name="r10_sleep_rate_fair">Medio</string>
++    <string name="r10_sleep_rate_poor">Scarso</string>
++    <string name="r10_sleep_overall_good">buona notte</string>
++    <string name="r10_sleep_overall_fair">notte media</string>
++    <string name="r10_sleep_overall_poor">notte scarsa</string>
++    <string name="r10_sleep_sum_dur_good">Hai dormito %1$s – nell\'intervallo consigliato.</string>
++    <string name="r10_sleep_sum_dur_short">Hai dormito %1$s – meno delle 7 ore consigliate.</string>
++    <string name="r10_sleep_sum_dur_long">Hai dormito %1$s – più a lungo del solito per un adulto.</string>
++    <string name="r10_sleep_sum_deep_good">Sonno profondo sufficiente per il recupero fisico.</string>
++    <string name="r10_sleep_sum_deep_low">Poco sonno profondo – il recupero potrebbe essere stato limitato.</string>
++    <string name="r10_sleep_sum_rem_good">Il sonno REM è nella norma.</string>
++    <string name="r10_sleep_sum_rem_low">Piuttosto poco sonno REM.</string>
++    <string name="r10_sleep_sum_rem_high">Piuttosto tanto sonno REM.</string>
++    <string name="r10_sleep_sum_awake">Sei stato sveglio in tutto %1$s (%2$d×).</string>
++    <string name="r10_sleep_sum_more">Sono %1$s in più della tua media recente.</string>
++    <string name="r10_sleep_sum_less">Sono %1$s in meno della tua media recente.</string>
++    <string name="r10_sleep_sum_same">Circa come la tua media recente.</string>
++    <string name="r10_sleep_note">Valori di riferimento per adulti. Le fasi sono stimate dall\'anello da movimento e polso – non è una diagnosi medica.</string>
 +</resources>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/xml/devicesettings_r20_auto_measure.xml b/app/src/main/res/xml/devicesettings_r20_auto_measure.xml
 --- a/app/src/main/res/xml/devicesettings_r20_auto_measure.xml	1970-01-01 01:00:00.000000000 +0100
 +++ b/app/src/main/res/xml/devicesettings_r20_auto_measure.xml	2026-12-17 12:19:36.000000000 +0100
 @@ -0,0 +1,67 @@
@@ -2407,6 +4002,45 @@
 +            android:title="@string/mi2_prefs_do_not_disturb_end" />
 +    </PreferenceScreen>
 +</androidx.preference.PreferenceScreen>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/xml/devicesettings_r20_bp_calibration.xml b/app/src/main/res/xml/devicesettings_r20_bp_calibration.xml
+--- a/app/src/main/res/xml/devicesettings_r20_bp_calibration.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/app/src/main/res/xml/devicesettings_r20_bp_calibration.xml	2026-12-19 07:56:06.474312450 +0100
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- R10M (v22): Blutdruck-Kalibrierung wie in Smart Health -->
++<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
++    <PreferenceScreen
++        android:icon="@drawable/baseline_bloodtype_24"
++        android:key="pref_screen_r20_bp_calibration"
++        android:persistent="false"
++        android:summary="@string/r10_bp_calib_screen_summary"
++        android:title="@string/r10_bp_calib_title">
++
++        <Preference
++            android:key="r20_bp_calib_info"
++            android:persistent="false"
++            android:selectable="false"
++            android:summary="@string/r10_bp_calib_info" />
++
++        <EditTextPreference
++            android:key="r20_bp_calib_sys"
++            android:dialogMessage="@string/r10_bp_calib_sys_dialog"
++            android:title="@string/r10_bp_calib_sys" />
++
++        <EditTextPreference
++            android:key="r20_bp_calib_dia"
++            android:dialogMessage="@string/r10_bp_calib_dia_dialog"
++            android:title="@string/r10_bp_calib_dia" />
++
++        <Preference
++            android:icon="@drawable/baseline_bloodtype_24"
++            android:key="r20_bp_calib_send"
++            android:persistent="false"
++            android:summary="@string/r10_bp_calib_send_summary"
++            android:title="@string/r10_bp_calib_send" />
++    </PreferenceScreen>
++</androidx.preference.PreferenceScreen>
+diff -ruN '--exclude=build' '--exclude=.cxx' a/app/src/main/res/xml/preferences.xml b/app/src/main/res/xml/preferences.xml
 --- a/app/src/main/res/xml/preferences.xml	2026-06-12 22:12:08.000000000 +0200
 +++ b/app/src/main/res/xml/preferences.xml	2026-12-18 08:07:02.000000000 +0100
 @@ -222,6 +222,15 @@
